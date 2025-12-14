@@ -1,3 +1,3 @@
-## Ancient Coin Pusher Website
+## Horse Coin Website
 
-The website displays the ancient Chinese coins by using the coin pusher game.
+A website for introducing horse coins and the horse driving game from ancient China
