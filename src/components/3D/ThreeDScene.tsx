@@ -1,6 +1,8 @@
 import { Canvas } from "@react-three/fiber";
-import { Environment } from "@react-three/drei";
+import { OrbitControls } from "@react-three/drei";
 import GameScene from "./GameScene";
+import { Perf } from "r3f-perf";
+import CameraSetting from "./CameraSetting";
 
 
 
@@ -10,13 +12,15 @@ export default function ThreeDScene() {
     return (
         <Canvas
             camera={{
-                fov: 75,
+                fov: 45,
                 near: 0.1,
-                far: 1000,
-                position: [0, 2, 10]
+                far: 200,
+                position: [0, 4, 10]
             }}
         >
+            <CameraSetting targetPosition={[0, 4, 0]}/>
             <GameScene />
-            <Environment preset="city" />
+            <OrbitControls />
+            <Perf />
         </Canvas>)
 }

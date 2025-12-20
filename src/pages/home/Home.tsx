@@ -6,6 +6,6 @@ export default function Home() {
          <div className="scene-3d">
             <ThreeDScene />
         </div>
-        {/* <NavBar /> */}
+        <NavBar />
     </main>
 }
