@@ -3,6 +3,7 @@ import './App.css'
 import Home from './pages/home/Home'
 import GameIntroduction from './pages/gameintro/GameIntroduction'
 import HorseCoin from './pages/horsecoin/HorseCoin'
+import NotFound from './pages/notfound/NotFound'
 
 function App() {
   return (
@@ -10,6 +11,7 @@ function App() {
       <Route path="/" element={<Home />}/>
       <Route path="/horse-coin" element={<HorseCoin />} />
       <Route path="/game-intro" element={<GameIntroduction />}/>
+      <Route path="*" element={<NotFound />}/>
     </Routes>
   )
 }

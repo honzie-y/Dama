@@ -1,7 +1,9 @@
 import { useGLTF, useTexture } from "@react-three/drei";
-import { RepeatWrapping } from "three"; 
+import { MeshBasicMaterial, RepeatWrapping } from "three"; 
+import GameRules from "./GameRules";
 
-export default function GameScene(props: any) {
+
+export default function GameScene({...props}) {
 
     const { nodes } = useGLTF('/models/Pavillion.glb') as any;
 
@@ -10,7 +12,7 @@ export default function GameScene(props: any) {
         [
             '/textures/PavillionBaked.jpg',
             '/textures/forrest_ground_01_diff_1k.jpg',
-            '/textures/1430px-李清照打馬圖.png'
+            '/textures/1430px-李清照打馬圖.jpg'
         ]);
     pavillionBaked.flipY = false;
     forestGround.flipY = false;
@@ -31,7 +33,7 @@ export default function GameScene(props: any) {
         <meshBasicMaterial map={pavillionBaked}/>
       </mesh>
       <mesh
-        position={[8, 0.393, -15]}
+        position={[8, 0.394, -15]}
         rotation={[-Math.PI / 2, 0, Math.PI * 0.7]}
       >
         <planeGeometry args={[3.65, 2.06]}/>
@@ -41,5 +43,6 @@ export default function GameScene(props: any) {
         <circleGeometry args={[12, 64]}/>
         <meshBasicMaterial map={forestGround}/>
       </mesh>
+      <GameRules/>
     </>)
 }
