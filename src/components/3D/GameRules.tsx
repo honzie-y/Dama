@@ -3,7 +3,9 @@ import { extend, useFrame, useThree, type ThreeElement } from "@react-three/fibe
 import { DoubleSide, Mesh, SRGBColorSpace, Uniform, PerspectiveCamera, ShaderMaterial } from "three";
 import gameRulesVertex from './shaders/gameRulesVertex.glsl';
 import gameRulesFragment from './shaders/gameRulesFragment.glsl';
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import { useAtom } from "jotai";
+import { openRuleAtom } from "../NavBar";
 
 const GameRulesMaterial = shaderMaterial(
     {
@@ -23,13 +25,19 @@ declare module '@react-three/fiber' {
 
 export default function GameRules({...props}) {
 
+    const [openRule] = useAtom(openRuleAtom);
+
     const ruleTexture = useTexture('/textures/gameRules.jpg');
     ruleTexture.colorSpace = SRGBColorSpace;
 
     const gameRulesRef = useRef<Mesh>(null);
-    const { viewport, camera} = useThree();
+    const { viewport, camera } = useThree();
 
-    const curPosition = useRef(2.575);
+    const uniforms = useRef({
+        uTexture: new Uniform(ruleTexture),
+        Pi: new Uniform(Math.PI),
+        uPosition: new Uniform(2.575),
+    });
 
     useEffect(() => {
         if(gameRulesRef.current && camera instanceof PerspectiveCamera) {
@@ -37,36 +45,42 @@ export default function GameRules({...props}) {
             const height = 2 * Math.tan(vFOV / 2) * 5;
             const width = height * camera.aspect;
 
-            (gameRulesRef.current.material as ShaderMaterial).uniforms.uWidth.value = width;
-
-            gameRulesRef.current.scale.set(height * 0.9, height * 0.9, height * 0.9);
-            gameRulesRef.current.position.setX(width / 2 - 0.3);
+            // gameRulesRef.current.scale.set(height * 0.4, height * 0.4, height * 0.4);
+            // gameRulesRef.current.position.setX(2.575);
         }
 
     }, [viewport.width, viewport.height, camera instanceof PerspectiveCamera ? camera.aspect : 0]);
 
+    const unrollRule = (delta: number) => {
+        if(uniforms.current.uPosition.value >= -2.575) {
+            uniforms.current.uPosition.value -= 0.5 * delta;
+        }
+    }
+
+    const rollRule = (delta: number) => {
+        if(uniforms.current.uPosition.value <= 2.575) {
+            uniforms.current.uPosition.value += 0.5 * delta;
+        }
+    }
+
     useFrame((_, delta) => {
-        if(gameRulesRef.current) {
-            if(curPosition.current >= -2.575) {
-                curPosition.current -= 0.2 * delta;
-                (gameRulesRef.current.material as ShaderMaterial).uniforms.uPosition.value = curPosition.current;
+        if (gameRulesRef.current) {
+            if (openRule) {
+                unrollRule(delta);
+            } else {
+                rollRule(delta);
             }
         }
     })
 
     return (
         <group {...props}>
-            <mesh ref={gameRulesRef} position={[0, 4, 5]}>
+            <mesh ref={gameRulesRef} position={[0, 4, 6]}>
                 <planeGeometry 
                     args={[5.15, 1.08, 80, 1]}
                 />
                 <gameRulesMaterial 
-                    uniforms={{
-                        uTexture: new Uniform(ruleTexture),
-                        Pi: new Uniform(Math.PI),
-                        uWidth: new Uniform(1),
-                        uPosition: new Uniform(2.575),
-                    }}
+                    uniforms={uniforms.current}
                     side={DoubleSide}
                 />
             </mesh>

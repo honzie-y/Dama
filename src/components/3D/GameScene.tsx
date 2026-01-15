@@ -1,9 +1,11 @@
 import { useGLTF, useTexture } from "@react-three/drei";
-import { MeshBasicMaterial, RepeatWrapping } from "three"; 
+import { RepeatWrapping } from "three"; 
 import GameRules from "./GameRules";
 
 
 export default function GameScene({...props}) {
+
+    
 
     const { nodes } = useGLTF('/models/Pavillion.glb') as any;
 
