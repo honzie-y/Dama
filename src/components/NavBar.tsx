@@ -2,7 +2,7 @@ import { atom, useAtom } from "jotai"
 
 const navbarInfo = [
     { name: "打马钱币", link: "/horse-coin"},
-    { name: "打马游戏起源与发展", link: "/game-intro"},
+    { name: "打马游戏简史", link: "/game-intro"},
 ]
 
 export const openRuleAtom = atom(false);

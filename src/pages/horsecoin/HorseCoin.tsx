@@ -1,7 +1,7 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import BackButton from "../../components/BackButton";
 import { useNavigate } from "react-router";
 import { notgamecoins, havejiangcoins, nojiangcoins, type DisplayedCoins } from "./horsecoin-image.ts";
@@ -13,17 +13,6 @@ export default function HorseCoin() {
     const navigate = useNavigate();
     const [displayedCoins, setDisplayedCoins] = useState<DisplayedCoins[]>([]);
     const [windowSize, setWindowSize] = useState<{width: number, height: number}>({width: window.innerWidth, height: window.innerHeight});
-    const mainRef = useRef<HTMLElement>(null);
-    const sectiononeRef = useRef<HTMLElement>(null);
-    const titleRef = useRef<HTMLHeadingElement>(null);
-    const subtitleoneRef = useRef<HTMLHeadingElement>(null);
-    const centerimgRef = useRef<SVGImageElement>(null);
-    const archaeDisRef = useRef<SVGAElement>(null);
-    const publicColRef = useRef<SVGAElement>(null);
-    const privateColRef = useRef<SVGAElement>(null);
-    const sectiontwoRef = useRef<HTMLElement>(null);
-    const subtitletwoRef = useRef<HTMLHeadingElement>(null);
-    const coinmainRef = useRef<HTMLDivElement>(null);
 
 
     useEffect(() => {
@@ -40,69 +29,68 @@ export default function HorseCoin() {
 
         let tl = gsap.timeline({
             scrollTrigger: {
-                trigger: sectiononeRef.current,
+                trigger: ".horsecoin-section-one",
                 start: "top top",
                 end: "30% top",
                 scrub: 1,
-                toggleActions: "",
             },
         });
 
-        tl.from(titleRef.current, {
+        tl.from(".horsecoin-title", {
             y: windowSize.height / 2,
             yPercent: -50,
             scale: 1.2,
         });
 
-        tl.from(subtitleoneRef.current, {
+        tl.from(".horsecoin-partone .horsecoin-subtitle", {
             yPercent: 50,
             opacity: 0,
         });
         
-        tl.from(centerimgRef.current, {
+        tl.from(".horsecoin-center-img", {
             opacity: 0,
         });
         
 
-        tl.from(archaeDisRef.current, 
+        tl.from("#archaeological-discovery", 
             {clipPath: "inset(0 100% 0 0)"} , 
         );
 
-        tl.from(publicColRef.current, {
+        tl.from("#public-collection", {
             clipPath: "inset(0 0 0 100%)"
         });
 
-        tl.from(privateColRef.current, {
+        tl.from("#private-collection", {
             clipPath: "inset(0 100% 0 0)"
         });
 
         
-        tl.from(subtitletwoRef.current, {
+        tl.from(".horsecoin-parttwo .horsecoin-subtitle", {
             yPercent: 50,
             opacity: 0
         });
 
 
-        tl.from(coinmainRef.current, {
+        tl.from(".horsecoin-parttwo-main", {
             yPercent: 50,
             opacity: 0
         });
 
 
 
-    }, [mainRef]);
+    }, []);
 
     const clickGameCoins = () => {
         document.getElementById("sub-categories")?.classList.toggle("svg-reveal");
     }
 
 
-    return <main ref={mainRef} className="horsecoin-main">
+    return <main className="horsecoin-main">
         <BackButton onClick={() => {navigate("/")}}/>
-        <section ref={sectiononeRef}  className="horsecoin-section-one">
-            <h1 ref={titleRef} className="horsecoin-title">打马钱币简述</h1>
+        <section className="horsecoin-section-one">
+            <h1 className="horsecoin-title">打马钱币简述</h1>
             <div className="horsecoin-partone">
-                <h2 ref={subtitleoneRef} className="horsecoin-subtitle">第一部分 出土与收藏情况</h2>
+                <h2 className="horsecoin-subtitle">第一部分 出土与收藏情况</h2>
                 <div className="horsecoin-partone-main">
                     {/* <div className="horsecoin-partone-unit">
                         <h3>出土情况 —— 数量较少</h3>
@@ -122,8 +110,8 @@ export default function HorseCoin() {
                     </div> */}
 
                     <svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" width={1000} height={600} className="horsecoin-partone-svg">
-                        <image ref={centerimgRef} x={332} y={137} href="/images/horsecoin-center.jpg" className="horsecoin-center-img"/>
-                        <g ref={archaeDisRef} id="archaeological-discovery">
+                        <image x={332} y={137} href="/images/horsecoin-center.jpg" className="horsecoin-center-img"/>
+                        <g id="archaeological-discovery">
                             <path d="M 640 200 L 637 197 L 670 13 L 740 13 L 740 16 L 672.5 16" fill="rgb(197, 177, 177)"/>
                             <text x={750} y={20} className="horsecoin-partone-title">出土情况 —— 数量较少</text>
                             <text x={750} y={50} className="horsecoin-partone-text">陕西旬阳南宋铜器窖藏 —— 两枚打</text>
@@ -134,13 +122,13 @@ export default function HorseCoin() {
                             <text x={750} y={150} className="horsecoin-partone-text">之马”。</text>
                             <text x={750} y={170} className="horsecoin-partone-text">江苏赣榆县的宋代窖藏等等。</text>
                         </g>
-                        <g ref={privateColRef} id="private-collection">
+                        <g id="private-collection">
                             <path d="M 600 450 L 740 450 L 740 453 L 600 453 Z" fill="rgb(197, 177, 177)"/>
                             <text x={750} y={455} className="horsecoin-partone-title">民间收藏</text>
                             <text x={750} y={485} className="horsecoin-partone-text">难以精确统计。古钱币论坛与拍卖</text>
                             <text x={750} y={505} className="horsecoin-partone-text">平台偶有出现。</text>
                         </g>
-                        <g ref={publicColRef} id="public-collection">
+                        <g id="public-collection">
                             <path d="M 320 300 L 240 300 L 240 303 L 320 303 Z" fill="rgb(197, 177, 177)"/>
                             <text x={0} y={100} className="horsecoin-partone-title">博物馆馆藏与名家收藏</text>
                             <text x={0} y={130} className="horsecoin-partone-title">—— 收藏丰富</text>
@@ -161,10 +149,10 @@ export default function HorseCoin() {
                 </div>
             </div>
         </section>
-        <section ref={sectiontwoRef} className="horsecoin-section-two">
+        <section className="horsecoin-section-two">
             <div className="horsecoin-parttwo">
-                <h2 ref={subtitletwoRef} className="horsecoin-subtitle">第二部分 分类与用途</h2>
-                <div ref={coinmainRef} className="horsecoin-parttwo-main">
+                <h2 className="horsecoin-subtitle">第二部分 分类与用途</h2>
+                <div className="horsecoin-parttwo-main">
                     <div className="horsecoin-parttwo-categories">
                         <div className="horsecoin-svg-line">
                             <svg viewBox="0 0 100 250" width={100} height={250} xmlns="http://www.w3.org/2000/svg">
@@ -175,7 +163,6 @@ export default function HorseCoin() {
                                     <text x={80} y={160} className="horsecoin-parttwo-category" onClick={() => setDisplayedCoins(havejiangcoins)}>有将马钱</text>
                                     <text x={10} y={160} className="horsecoin-parttwo-category" onClick={() => setDisplayedCoins(nojiangcoins)}>无将马钱</text>
                                 </g>
-                                
                             </svg> 
                         </div>
                     </div>
