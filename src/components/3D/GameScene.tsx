@@ -1,21 +1,29 @@
-import { useGLTF, useTexture } from "@react-three/drei";
-import { RepeatWrapping } from "three"; 
+import { Html, useGLTF, useTexture } from "@react-three/drei";
+import { Mesh, RepeatWrapping, Vector3 } from "three"; 
 import GameRules from "./GameRules";
+import { useAtom } from "jotai";
+import { useRef, useState } from "react";
+import { startGameAtom } from "../NavBar";
+import { useThree } from "@react-three/fiber";
+import { cameraTargetAtom } from "./CameraSetting";
 
-
-export default function GameScene({...props}) {
-
-    
+export default function GameScene({}) {
 
     const { nodes } = useGLTF('/models/Pavillion.glb') as any;
-
-
+    const [startGame, setStartGame] = useAtom(startGameAtom);
     const [pavillionBaked, forestGround, chessBoard] = useTexture(
         [
             '/textures/PavillionBaked.jpg',
             '/textures/forrest_ground_01_diff_1k.jpg',
             '/textures/1430px-李清照打馬圖.jpg'
         ]);
+    const { camera, gl } = useThree();
+    const [isDragging, setIsDragging] = useState(false);
+    const [startX, setStartX] = useState(0);
+    const [cameraStartX, setCameraStartX] = useState(0);
+    const [cameraTarget, setCameraTarget] = useAtom(cameraTargetAtom);
+
+    
     pavillionBaked.flipY = false;
     forestGround.flipY = false;
     chessBoard.flipY = false;
@@ -23,10 +31,27 @@ export default function GameScene({...props}) {
     forestGround.wrapS = RepeatWrapping;
     forestGround.wrapT = RepeatWrapping;
 
+    const handlePointerDown = (e: MouseEvent) => {
+      setIsDragging(true);
+      setStartX(e.clientX);
+      setCameraStartX(camera.position.x);
+      gl.domElement.style.cursor = "grabbing";
+    }
 
+    const handlePointerMove = (e: MouseEvent) => {
+      if(!isDragging) return;
 
+      const deltaX = (e.clientX - startX) * 0.001;
+      camera.position.x = cameraStartX - deltaX;
+      setCameraTarget(new Vector3(camera.position.x, 4, 0));
+    }
 
-    return (<>
+    const handlePointerUp = () => {
+      setIsDragging(false);
+      gl.domElement.style.cursor = "default";
+    }
+
+    return (<group>
       <mesh
         geometry={nodes.Pavilion.geometry}
         position={[8, 0, -15]} 
@@ -45,6 +70,11 @@ export default function GameScene({...props}) {
         <circleGeometry args={[12, 64]}/>
         <meshBasicMaterial map={forestGround}/>
       </mesh>
-      <GameRules/>
-    </>)
+      <GameRules 
+        onPointerDown={handlePointerDown} 
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerLeave={handlePointerUp}
+      />
+    </group>)
 }

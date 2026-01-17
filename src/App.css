@@ -8,13 +8,23 @@
 main {
   width: 100vw;
   min-height: 100svh;
-}
-
-.home-main {
-  position: relative;
   background-image: radial-gradient(circle at center, #f8f0e0, #e8daba);
   box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.1), inset 0 0 3px rgba(0, 0, 0, 0.1);
   filter: url("/noise.svg#paperNoise");
+}
+
+.not-found {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Long Cang', cursive;
+  font-size: clamp(2rem, 5vw, 4.5rem);
+}
+
+.home-main {
+  display: flex;
+  align-items: center;
+  position: relative;
 }
 
 .scene-3d {
@@ -29,9 +39,8 @@ main {
   position: absolute;
   display: flex;
   flex-direction: column;
-  gap: 6rem;
-  top: 25vh;
-  left: 10vw;
+  gap: 5rem;
+  left: 5vw;
 }
 
 .nav-page {
@@ -47,7 +56,7 @@ main {
 
 .nav-page h2 {
   font-family: 'Long Cang', cursive;
-  font-size: 4.5rem;
+  font-size: clamp(2rem, 5vw, 4.5rem);
 }
 
 
@@ -108,9 +117,6 @@ main {
 
 .horsecoin-main {
   position: relative;
-  background-image: radial-gradient(circle at center, #f8f0e0, #e8daba);
-  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.1), inset 0 0 3px rgba(0, 0, 0, 0.1);
-  filter: url("/noise.svg#paperNoise");
 }
 
 .horsecoin-section-one {
@@ -163,10 +169,6 @@ main {
 .horsecoin-center-img {
   aspect-ratio: 336 / 326;
   width : 336px;
-}
-
-.horsecoin-partone-svg {
-  /* display: none; */
 }
 
 .horsecoin-partone-title {
@@ -271,9 +273,6 @@ main {
   position: relative;
   flex-direction: column;
   align-items: center;
-  background-image: radial-gradient(circle at center, #f8f0e0, #e8daba);
-  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.1), inset 0 0 3px rgba(0, 0, 0, 0.1);
-  filter: url("/noise.svg#paperNoise");
   padding-bottom: 3rem;
 }
 
@@ -325,4 +324,10 @@ main {
   transform: rotateZ(-45deg);
   align-self: center;
   mix-blend-mode: multiply;
+}
+
+.start-game {
+  cursor: pointer;
+  user-select: auto;
+  font-family: 'Long Cang', cursive;
 }
