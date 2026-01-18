@@ -4,7 +4,7 @@ import { DoubleSide, Mesh, SRGBColorSpace, Uniform } from "three";
 import gameRulesVertex from './shaders/gameRulesVertex.glsl';
 import gameRulesFragment from './shaders/gameRulesFragment.glsl';
 import { useRef, useState } from "react";
-import { useAtom } from "jotai";
+import { atom, useAtom } from "jotai";
 import { openRuleAtom } from "../NavBar";
 import { cameraDefault, cameraTargetAtom } from "./CameraSetting";
 
@@ -24,11 +24,13 @@ declare module '@react-three/fiber' {
     }
 }
 
+export const ruleExistAtom = atom(false);
+
 export default function GameRules({...props}) {
 
     const [openRule] = useAtom(openRuleAtom);
     const [cameraTarget, setCameraTarget] = useAtom(cameraTargetAtom);
-    const [exist, setExist] = useState(false);
+    const [exist, setExist] = useAtom(ruleExistAtom);
 
     const ruleTexture = useTexture('/textures/gameRules.jpg');
     ruleTexture.colorSpace = SRGBColorSpace;

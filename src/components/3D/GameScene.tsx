@@ -1,9 +1,9 @@
-import { Html, useGLTF, useTexture } from "@react-three/drei";
-import { Mesh, RepeatWrapping, Vector3 } from "three"; 
+import { useGLTF, useTexture } from "@react-three/drei";
+import { RepeatWrapping, Vector3 } from "three"; 
 import GameRules from "./GameRules";
 import { useAtom } from "jotai";
-import { useRef, useState } from "react";
-import { startGameAtom } from "../NavBar";
+import { useState } from "react";
+import { openRuleAtom, startGameAtom } from "../NavBar";
 import { useThree } from "@react-three/fiber";
 import { cameraTargetAtom } from "./CameraSetting";
 
@@ -11,6 +11,7 @@ export default function GameScene({}) {
 
     const { nodes } = useGLTF('/models/Pavillion.glb') as any;
     const [startGame, setStartGame] = useAtom(startGameAtom);
+    const [openRule] = useAtom(openRuleAtom);
     const [pavillionBaked, forestGround, chessBoard] = useTexture(
         [
             '/textures/PavillionBaked.jpg',
@@ -32,6 +33,7 @@ export default function GameScene({}) {
     forestGround.wrapT = RepeatWrapping;
 
     const handlePointerDown = (e: MouseEvent) => {
+      if(!openRule) return;
       setIsDragging(true);
       setStartX(e.clientX);
       setCameraStartX(camera.position.x);
