@@ -3,7 +3,7 @@ import { extend, useFrame, useThree, type ThreeElement } from "@react-three/fibe
 import { DoubleSide, Mesh, SRGBColorSpace, Uniform } from "three";
 import gameRulesVertex from './shaders/gameRulesVertex.glsl';
 import gameRulesFragment from './shaders/gameRulesFragment.glsl';
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { atom, useAtom } from "jotai";
 import { openRuleAtom } from "../NavBar";
 import { cameraDefault, cameraTargetAtom } from "./CameraSetting";

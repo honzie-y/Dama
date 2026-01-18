@@ -2,7 +2,7 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useRef, useState } from "react";
-import BackButton from "../../components/BackButton";
+import BackButton from "../../components/BackButton.tsx";
 import { useNavigate } from "react-router";
 import { notgamecoins, havejiangcoins, nojiangcoins, type DisplayedCoins } from "./horsecoin-image.ts";
 
