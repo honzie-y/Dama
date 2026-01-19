@@ -1,16 +1,16 @@
 import { useGLTF, useTexture } from "@react-three/drei";
-import { RepeatWrapping, Vector3 } from "three"; 
+import { DoubleSide, RepeatWrapping, Vector3 } from "three"; 
 import GameRules from "./GameRules";
 import { useAtom } from "jotai";
 import { useState } from "react";
-import { openRuleAtom, startGameAtom } from "../NavBar";
+import { openRuleAtom } from "../NavBar";
 import { useThree } from "@react-three/fiber";
-import { cameraTargetAtom } from "./CameraSetting";
+import GameProcess from "./GameProcess";
+import { cameraTarget } from "./CameraSetting";
 
 export default function GameScene({}) {
 
     const { nodes } = useGLTF('/models/Pavillion.glb') as any;
-    const [startGame, setStartGame] = useAtom(startGameAtom);
     const [openRule] = useAtom(openRuleAtom);
     const [pavillionBaked, forestGround, chessBoard] = useTexture(
         [
@@ -22,7 +22,6 @@ export default function GameScene({}) {
     const [isDragging, setIsDragging] = useState(false);
     const [startX, setStartX] = useState(0);
     const [cameraStartX, setCameraStartX] = useState(0);
-    const [cameraTarget, setCameraTarget] = useAtom(cameraTargetAtom);
 
     
     pavillionBaked.flipY = false;
@@ -45,7 +44,7 @@ export default function GameScene({}) {
 
       const deltaX = (e.clientX - startX) * 0.001;
       camera.position.x = cameraStartX - deltaX;
-      setCameraTarget(new Vector3(camera.position.x, 4, 0));
+      cameraTarget.value = new Vector3(camera.position.x, 4, 0);
     }
 
     const handlePointerUp = () => {
@@ -53,7 +52,9 @@ export default function GameScene({}) {
       gl.domElement.style.cursor = "default";
     }
 
+
     return (<group>
+      <group >
       <mesh
         geometry={nodes.Pavilion.geometry}
         position={[8, 0, -15]} 
@@ -63,20 +64,23 @@ export default function GameScene({}) {
       </mesh>
       <mesh
         position={[8, 0.394, -15]}
-        rotation={[-Math.PI / 2, 0, Math.PI * 0.7]}
+        rotation={[Math.PI * 0.5, -Math.PI * 0, Math.PI * 0.3]}
+        // rotation={[-Math.PI / 2, 0, Math.PI * 0.7]}
       >
         <planeGeometry args={[3.65, 2.06]}/>
-        <meshBasicMaterial map={chessBoard}/>
+        <meshBasicMaterial map={chessBoard} side={DoubleSide}/>
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[8, -0.3, -15]}>
         <circleGeometry args={[12, 64]}/>
         <meshBasicMaterial map={forestGround}/>
       </mesh>
+      </group>
       <GameRules 
         onPointerDown={handlePointerDown} 
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerLeave={handlePointerUp}
       />
+      <GameProcess />
     </group>)
 }

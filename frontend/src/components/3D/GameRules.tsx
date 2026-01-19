@@ -1,12 +1,11 @@
 import { shaderMaterial, useTexture } from "@react-three/drei";
-import { extend, useFrame, useThree, type ThreeElement } from "@react-three/fiber";
+import { extend, useFrame, type ThreeElement } from "@react-three/fiber";
 import { DoubleSide, Mesh, SRGBColorSpace, Uniform } from "three";
 import gameRulesVertex from './shaders/gameRulesVertex.glsl';
 import gameRulesFragment from './shaders/gameRulesFragment.glsl';
 import { useRef } from "react";
 import { atom, useAtom } from "jotai";
 import { openRuleAtom } from "../NavBar";
-import { cameraDefault, cameraTargetAtom } from "./CameraSetting";
 
 const GameRulesMaterial = shaderMaterial(
     {
@@ -29,14 +28,12 @@ export const ruleExistAtom = atom(false);
 export default function GameRules({...props}) {
 
     const [openRule] = useAtom(openRuleAtom);
-    const [cameraTarget, setCameraTarget] = useAtom(cameraTargetAtom);
     const [exist, setExist] = useAtom(ruleExistAtom);
 
     const ruleTexture = useTexture('/textures/gameRules.jpg');
     ruleTexture.colorSpace = SRGBColorSpace;
 
     const gameRulesRef = useRef<Mesh>(null);
-    const { camera } = useThree();
 
     const uniforms = useRef({
         uTexture: new Uniform(ruleTexture),
@@ -74,16 +71,10 @@ export default function GameRules({...props}) {
     useFrame((_, delta) => {
         if (openRule) {
             unrollRule(delta);
-        } else {
-            if(gameRulesRef.current) {
-                rollRule(delta);
-            }
-            if(!camera.position.equals(cameraDefault.position)) {
-                camera.position.copy(cameraDefault.position);
-                setCameraTarget(cameraDefault.target);
-            }
+        } else if(!openRule && gameRulesRef.current) {
+            rollRule(delta);
         }
-    })
+    });
 
     return (
         <group {...props}>
