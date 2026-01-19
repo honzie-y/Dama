@@ -2,12 +2,14 @@ import { useGLTF, useTexture } from "@react-three/drei";
 import { startGameAtom } from "../NavBar";
 import { useFrame } from "@react-three/fiber";
 import { useAtom } from "jotai";
-import { DoubleSide, RepeatWrapping } from "three";
+import { DoubleSide, MathUtils, Mesh, RepeatWrapping } from "three";
+import { useRef } from "react";
 
 
 export default function GameProcess() {
     const [startGame, setStartGame] = useAtom(startGameAtom);
     const { nodes } = useGLTF('/models/Pavillion.glb') as any;
+    const pavillionRef = useRef<Mesh>(null);
         
     const [pavillionBaked, forestGround, chessBoard] = useTexture(
         [
@@ -25,12 +27,16 @@ export default function GameProcess() {
 
 
     const startGameMove = () => {
-        
+      
+      if(!startGame) return;
+      if(pavillionRef.current) {
+        pavillionRef.current.rotation.y = MathUtils.lerp(pavillionRef.current.rotation.y, 0, 0.01);
+      }
     }
     
 
     useFrame(() => {
-
+      startGameMove();
 
     });
 
@@ -39,17 +45,18 @@ export default function GameProcess() {
         geometry={nodes.Pavilion.geometry}
         position={[8, 0, -15]} 
         rotation={[0, -Math.PI * 0.3, 0]}
+        ref={pavillionRef}
       >
         <meshBasicMaterial map={pavillionBaked}/>
       </mesh>
-      <mesh
+      {/* <mesh
         position={[8, 0.394, -15]}
         rotation={[Math.PI * 0.5, -Math.PI * 0, Math.PI * 0.3]}
         // rotation={[-Math.PI / 2, 0, Math.PI * 0.7]}
       >
         <planeGeometry args={[3.65, 2.06]}/>
         <meshBasicMaterial map={chessBoard} side={DoubleSide}/>
-      </mesh>
+      </mesh> */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[8, -0.3, -15]}>
         <circleGeometry args={[12, 64]}/>
         <meshBasicMaterial map={forestGround}/>

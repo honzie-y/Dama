@@ -1,8 +1,8 @@
 import { useAtom } from "jotai";
-import ThreeDScene from "../../components/3D/ThreeDScene";
+import ThreeDScene from "../../components/game/ThreeDScene";
 import NavBar, { openRuleAtom, startGameAtom } from "../../components/NavBar";
 import BackButton from "../../components/BackButton";
-import { ruleExistAtom } from "../../components/3D/GameRules";
+import { ruleExistAtom } from "../../components/game/GameRules";
 
 export default function Home() {
 
