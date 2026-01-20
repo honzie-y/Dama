@@ -14,7 +14,7 @@ export default function Home() {
          <div className="scene-3d">
             <ThreeDScene />
         </div>
-        {!(openRule || ruleExist) && !startGame && <NavBar/>}
+        {/* {!(openRule || ruleExist) && !startGame && <NavBar/>} */}
         {openRule && <BackButton onClick={() => setOpenRule(false)}/>}
     </main>
 }

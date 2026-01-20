@@ -2,6 +2,7 @@ import { Canvas } from "@react-three/fiber";
 import GameScene from "./GameScene";
 import { Perf } from "r3f-perf";
 import CameraSetting, { cameraDefault } from "./CameraSetting";
+import { OrbitControls } from "@react-three/drei";
 
 
 export default function ThreeDScene() {

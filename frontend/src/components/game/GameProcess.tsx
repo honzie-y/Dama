@@ -2,8 +2,10 @@ import { useGLTF, useTexture } from "@react-three/drei";
 import { startGameAtom } from "../NavBar";
 import { useFrame } from "@react-three/fiber";
 import { useAtom } from "jotai";
-import { DoubleSide, MathUtils, Mesh, RepeatWrapping } from "three";
+import { DoubleSide, MathUtils, Mesh, RepeatWrapping, SRGBColorSpace, Uniform} from "three";
 import { useRef } from "react";
+import chessBoardVertex from "./shaders/chessBoardVertex.glsl";
+import chessBoardFragment from "./shaders/chessBoardFragment.glsl";
 
 
 export default function GameProcess() {
@@ -15,16 +17,16 @@ export default function GameProcess() {
         [
             '/textures/PavillionBaked.jpg',
             '/textures/forrest_ground_01_diff_1k.jpg',
-            '/textures/1430px-李清照打馬圖.jpg'
+            '/textures/chess-board.jpg'
         ]);
 
     pavillionBaked.flipY = false;
     forestGround.flipY = false;
     chessBoard.flipY = false;
+    chessBoard.colorSpace = SRGBColorSpace;
     forestGround.repeat.set(15, 15);
     forestGround.wrapS = RepeatWrapping;
     forestGround.wrapT = RepeatWrapping;
-
 
     const startGameMove = () => {
       
@@ -33,33 +35,42 @@ export default function GameProcess() {
         pavillionRef.current.rotation.y = MathUtils.lerp(pavillionRef.current.rotation.y, 0, 0.01);
       }
     }
-    
 
+    
     useFrame(() => {
       startGameMove();
 
     });
 
-    return <group >
+    return (
+    <group 
+      position={[8, 0, -15]} 
+      rotation={[0, -Math.PI * 0.3, 0]}
+      ref={pavillionRef}
+    >
       <mesh
         geometry={nodes.Pavilion.geometry}
-        position={[8, 0, -15]} 
-        rotation={[0, -Math.PI * 0.3, 0]}
-        ref={pavillionRef}
       >
         <meshBasicMaterial map={pavillionBaked}/>
       </mesh>
-      {/* <mesh
-        position={[8, 0.394, -15]}
-        rotation={[Math.PI * 0.5, -Math.PI * 0, Math.PI * 0.3]}
-        // rotation={[-Math.PI / 2, 0, Math.PI * 0.7]}
+      <mesh
+        position={[0, 0.394, 0]}
+        rotation={[Math.PI * 0.5, -Math.PI * 0, 0]}
       >
-        <planeGeometry args={[3.65, 2.06]}/>
-        <meshBasicMaterial map={chessBoard} side={DoubleSide}/>
-      </mesh> */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[8, -0.3, -15]}>
+        <planeGeometry args={[2.86, 2.16]}/>
+        <shaderMaterial 
+          vertexShader={chessBoardVertex}
+          fragmentShader={chessBoardFragment}
+          uniforms={{
+            uTexture: new Uniform(chessBoard)
+          }}
+          side={DoubleSide} 
+        />
+      </mesh>
+      
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.3, 0]}>
         <circleGeometry args={[12, 64]}/>
         <meshBasicMaterial map={forestGround}/>
       </mesh>
-      </group>;
+      </group>);
 }

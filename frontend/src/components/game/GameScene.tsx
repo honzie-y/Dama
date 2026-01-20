@@ -1,7 +1,7 @@
 import GameRules from "./GameRules";
 import GameProcess from "./GameProcess";
 
-export default function GameScene({}) {
+export default function GameScene() {
 
   return (<group>
     <GameProcess />

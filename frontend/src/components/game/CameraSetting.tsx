@@ -5,10 +5,10 @@ import { MathUtils, Quaternion, Vector3 } from "three";
 import { openRuleAtom, startGameAtom } from "../NavBar";
 import { ruleExistAtom } from "./GameRules";
 
-export const cameraTarget = { value: new Vector3(0, 4, 0) };
+export const cameraTarget = { value: new Vector3(8, 0, -15) }; // default: Vector3(0, 4, 0)
 
 export const cameraDefault = { 
-    position: new Vector3(0, 4, 10), 
+    position: new Vector3(8, 4, -15), // default: Vector3(0, 4, 10)
     target: new Vector3(0, 4, 0), 
     rotationZ: Math.PI * 0.2
 };
@@ -45,7 +45,7 @@ export default function CameraSetting() {
     useFrame((state, delta) => {
        
         camera.lookAt(cameraTarget.value);
-
+        camera.rotation.z = -Math.PI * 0.3;
         
         startCameraMove();
         cameraAfterRule(); 
