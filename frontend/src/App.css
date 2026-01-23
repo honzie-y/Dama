@@ -33,6 +33,7 @@ main {
   height: 100svh;
   top: 0;
   left: 0;
+  z-index: -1;
 }
 
 .navbar {
@@ -111,6 +112,66 @@ main {
 .back-button:hover .horse-icon {
   animation: jump 1s infinite;
 }
+
+
+/* GAME IN PROCESS */
+
+.game-panel {
+  position: absolute;
+  width: calc(300px + 3vw);
+  height: calc(100svh / 3);
+  min-height: 0;
+  z-index: 1;
+  left: -300px;
+  background: radial-gradient(circle at center, #e1d0ae, #ecd6a2);
+  filter: url("/noise.svg#paperNoise");
+  border-radius: 0px 20px 20px 0px;
+  border: groove rgba(93, 75, 33, 0.403);
+  border-width: 3px 3px 3px 0px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: scroll;
+  transform: translateX(0);
+  animation: panelAppear 0.4s ease-in-out;
+  transition: transform 0.5s ease-in-out;
+}
+
+.game-panel-open {
+  transform: translateX(300px);
+}
+
+@keyframes panelAppear {
+  0% {
+    transform: translateX(-3vw);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+
+.game-panel-title {
+  font-family: 'Long Cang', cursive;
+  font-size: clamp(1rem, calc(1vw + 2vh), 3rem);
+  writing-mode: vertical-lr;
+  margin: 0;
+  position: absolute;
+  right: calc(1vw - 1vh);
+}
+
+.game-panel-one {
+  top: 0;
+}
+.game-panel-two {
+  top: calc(100svh / 3);
+}
+
+.game-panel-three {
+  top: calc(100svh / 3 * 2);
+}
+
 
 
 /* HORSECOIN PAGE */

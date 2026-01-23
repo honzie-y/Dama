@@ -1,7 +1,7 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import BackButton from "../../components/BackButton.tsx";
 import { useNavigate } from "react-router";
 import { notgamecoins, havejiangcoins, nojiangcoins, type DisplayedCoins } from "./horsecoin-image.ts";
@@ -80,13 +80,22 @@ export default function HorseCoin() {
 
     }, []);
 
-    const clickGameCoins = () => {
-        document.getElementById("sub-categories")?.classList.toggle("svg-reveal");
+    
+    const [subClasses, setSubClasses] = useState(["svg-hidden"]);
+
+    const toggleSubCategories = () => {
+        if(subClasses.includes("svg-reveal")) {
+            setSubClasses(subClasses.filter(cls => cls != "svg-reveal"));
+        } else {
+            setSubClasses([...subClasses, "svg-reveal"]);
+        }
     }
+
+    
 
 
     return <main className="horsecoin-main">
-        <BackButton onClick={() => {navigate("/")}}/>
+        <BackButton onClick={() => {navigate("/")}} name="返回"/>
         <section className="horsecoin-section-one">
             <h1 className="horsecoin-title">打马钱币简述</h1>
             <div className="horsecoin-partone">
@@ -157,8 +166,8 @@ export default function HorseCoin() {
                         <div className="horsecoin-svg-line">
                             <svg viewBox="0 0 100 250" width={100} height={250} xmlns="http://www.w3.org/2000/svg">
                                 <text x={10} y={0} className="horsecoin-parttwo-category" onClick={() => setDisplayedCoins(notgamecoins)}>非游戏用钱</text>
-                                <text x={80} y={0} className="horsecoin-parttwo-category" onClick={clickGameCoins}>游戏用钱</text>
-                                <g id="sub-categories" className="svg-hidden">
+                                <text x={80} y={0} className="horsecoin-parttwo-category" onClick={toggleSubCategories}>游戏用钱</text>
+                                <g id="sub-categories" className={subClasses.join(" ")}>
                                     <path d="M 78 90 L 82 90 L 82 150 L 78 150 L 78 122 L 12 122 L 12 150 L 8 150 L 8 118 L 78 118 Z"/>
                                     <text x={80} y={160} className="horsecoin-parttwo-category" onClick={() => setDisplayedCoins(havejiangcoins)}>有将马钱</text>
                                     <text x={10} y={160} className="horsecoin-parttwo-category" onClick={() => setDisplayedCoins(nojiangcoins)}>无将马钱</text>

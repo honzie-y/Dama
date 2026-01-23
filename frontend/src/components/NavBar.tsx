@@ -1,14 +1,11 @@
 import { atom, useAtom } from "jotai"
+import { openRuleAtom, startGameAtom } from "../utils/global-state";
 
 
 const navbarInfo = [
     { name: "打马钱币", link: "/horse-coin"},
     { name: "打马游戏简史", link: "/game-intro"},
 ]
-
-export const openRuleAtom = atom(false);
-
-export const startGameAtom = atom(false);
 
 
 export default function NavBar() {

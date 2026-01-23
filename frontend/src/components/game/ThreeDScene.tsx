@@ -19,5 +19,6 @@ export default function ThreeDScene() {
             <CameraSetting />
             <GameScene />
             <Perf />
+            <OrbitControls target={[8, 0, -15]}/>
         </Canvas>)
 }

@@ -1,0 +1,7 @@
+import { atom } from "jotai";
+
+export const openRuleAtom = atom(false);
+export const startGameAtom = atom(false);
+export const gameInProcessAtom = atom(false);
+export const ruleExistAtom = atom(false);
+export const ruleTransparentAtom = atom(true);

@@ -35,7 +35,7 @@ export default function GameIntroduction() {
     });
 
     return <main className="gameintro-main">
-        <BackButton onClick={() => {navigate("/")}}/>
+        <BackButton onClick={() => {navigate("/")}} name="返回"/>
         <h1 className="gameintro-title">打马游戏简史</h1>
         <img src="/icons/1.svg" alt="arrow" className="arrow-icon1"/>
         <section className="gameintro-section">

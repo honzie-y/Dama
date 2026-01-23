@@ -1,17 +1,19 @@
 import { useGLTF, useTexture } from "@react-three/drei";
-import { startGameAtom } from "../NavBar";
 import { useFrame } from "@react-three/fiber";
 import { useAtom } from "jotai";
-import { DoubleSide, MathUtils, Mesh, RepeatWrapping, SRGBColorSpace, Uniform} from "three";
-import { useRef } from "react";
+import { MathUtils, Mesh, MeshBasicMaterial, RepeatWrapping, ShaderMaterial, SRGBColorSpace, Uniform} from "three";
+import { useMemo, useRef } from "react";
 import chessBoardVertex from "./shaders/chessBoardVertex.glsl";
 import chessBoardFragment from "./shaders/chessBoardFragment.glsl";
+import { startGameAtom } from "../../utils/global-state";
+import ChessPieces from "./ChessPieces";
 
 
 export default function GameProcess() {
     const [startGame, setStartGame] = useAtom(startGameAtom);
     const { nodes } = useGLTF('/models/Pavillion.glb') as any;
     const pavillionRef = useRef<Mesh>(null);
+    const DISTANCE_THRESHOLD = -0.001;
         
     const [pavillionBaked, forestGround, chessBoard] = useTexture(
         [
@@ -28,24 +30,42 @@ export default function GameProcess() {
     forestGround.wrapS = RepeatWrapping;
     forestGround.wrapT = RepeatWrapping;
 
-    const startGameMove = () => {
-      
+    const chessBoardMaterials = useMemo(() => [
+      new MeshBasicMaterial({color: "#51462a"}),
+      new MeshBasicMaterial({color: "#51462a"}),
+      new MeshBasicMaterial({color: "#51462a"}),
+      new MeshBasicMaterial({color: "#51462a"}),
+      new MeshBasicMaterial({color: "#51462a"}),
+      new ShaderMaterial({
+        uniforms: {
+          uTexture: new Uniform(chessBoard)
+        },
+        vertexShader: chessBoardVertex,
+        fragmentShader: chessBoardFragment
+      }),
+      ],[chessBoard]);
+
+
+    const startGameMove = (delta: number) => {
       if(!startGame) return;
-      if(pavillionRef.current) {
-        pavillionRef.current.rotation.y = MathUtils.lerp(pavillionRef.current.rotation.y, 0, 0.01);
+      if(!pavillionRef.current) return;
+      if(pavillionRef.current.rotation.y >= DISTANCE_THRESHOLD) {
+        pavillionRef.current.rotation.y = 0;
+        return;
       }
+      pavillionRef.current.rotation.y = MathUtils.lerp(pavillionRef.current.rotation.y, 0, 0.2 * delta * Math.PI);
     }
 
     
-    useFrame(() => {
-      startGameMove();
+    useFrame((_, delta) => {
+      startGameMove(delta);
 
     });
 
     return (
     <group 
       position={[8, 0, -15]} 
-      rotation={[0, -Math.PI * 0.3, 0]}
+      rotation={[0, -Math.PI * 0, 0]}
       ref={pavillionRef}
     >
       <mesh
@@ -54,23 +74,16 @@ export default function GameProcess() {
         <meshBasicMaterial map={pavillionBaked}/>
       </mesh>
       <mesh
-        position={[0, 0.394, 0]}
-        rotation={[Math.PI * 0.5, -Math.PI * 0, 0]}
+        position={[0, 0.4, 0]}
+        rotation={[Math.PI * 0.5, 0, 0]}
+        material={chessBoardMaterials}
       >
-        <planeGeometry args={[2.86, 2.16]}/>
-        <shaderMaterial 
-          vertexShader={chessBoardVertex}
-          fragmentShader={chessBoardFragment}
-          uniforms={{
-            uTexture: new Uniform(chessBoard)
-          }}
-          side={DoubleSide} 
-        />
+        <boxGeometry args={[3.6, 2.16, 0.04]}/>
       </mesh>
-      
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.3, 0]}>
         <circleGeometry args={[12, 64]}/>
         <meshBasicMaterial map={forestGround}/>
       </mesh>
-      </group>);
+      <ChessPieces />
+    </group>);
 }

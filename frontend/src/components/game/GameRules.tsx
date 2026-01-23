@@ -4,9 +4,9 @@ import { DoubleSide, Mesh, SRGBColorSpace, Uniform, Vector3 } from "three";
 import gameRulesVertex from './shaders/gameRulesVertex.glsl';
 import gameRulesFragment from './shaders/gameRulesFragment.glsl';
 import { useRef, useState } from "react";
-import { atom, useAtom } from "jotai";
-import { openRuleAtom } from "../NavBar";
+import { useAtom } from "jotai";
 import { cameraTarget } from "./CameraSetting";
+import { openRuleAtom, ruleExistAtom, ruleTransparentAtom } from "../../utils/global-state";
 
 const GameRulesMaterial = shaderMaterial(
     {
@@ -24,12 +24,12 @@ declare module '@react-three/fiber' {
     }
 }
 
-export const ruleExistAtom = atom(false);
 
 export default function GameRules() {
 
     const [openRule] = useAtom(openRuleAtom); // track if the user clicks the open rule or back button
     const [exist, setExist] = useAtom(ruleExistAtom); // tracks if the rule still exists
+    const [ruleTransparent, setRuleTransparent] = useAtom(ruleTransparentAtom);
 
     const ruleTexture = useTexture('/textures/gameRules.jpg');
     ruleTexture.colorSpace = SRGBColorSpace;
@@ -51,6 +51,7 @@ export default function GameRules() {
 
     const unrollRule = (delta: number) => {
         if(!gameRulesRef.current) {
+            setRuleTransparent(false);
             setExist(true);
         }
 
@@ -70,13 +71,11 @@ export default function GameRules() {
         if(uniforms.current.uPosition.value >= 2.575 && uniforms.current.uOpacity.value >= 0.0) {
             uniforms.current.uOpacity.value -= 0.5 * delta;
         }
-        if(uniforms.current.uOpacity.value <= 0.0 && gameRulesRef.current) {
-            setExist(false);
+        if(uniforms.current.uOpacity.value <= 0.0) {
+            setRuleTransparent(true);
         }
     }
 
-
-    
     
       
       const handlePointerDown = (e: MouseEvent) => {
@@ -104,7 +103,7 @@ export default function GameRules() {
     useFrame((_, delta) => {
         if (openRule) {
             unrollRule(delta);
-        } else if(!openRule && gameRulesRef.current) {
+        } else if(!openRule && !ruleTransparent) {
             rollRule(delta);
         }
     });
