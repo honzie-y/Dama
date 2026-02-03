@@ -19,7 +19,7 @@ export default function ThreeDScene() {
             }}
         >
             <Suspense>
-                <Physics debug>
+                <Physics>
                     <CameraSetting />
                     <GameScene />
                     <Perf position="bottom-right"/>

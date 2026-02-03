@@ -8,6 +8,7 @@ import chessBoardFragment from "./shaders/chessBoardFragment.glsl";
 import { startGameAtom } from "../../utils/global-state";
 import ChessPieces from "./ChessPieces";
 import Dice from "./Dice";
+import { RigidBody } from "@react-three/rapier";
 
 
 export default function GameProcess() {
@@ -74,13 +75,15 @@ export default function GameProcess() {
       >
         <meshBasicMaterial map={pavillionBaked}/>
       </mesh>
-      <mesh
-        position={[0, 0.4, 0]}
-        rotation={[Math.PI * 0.5, 0, 0]}
-        material={chessBoardMaterials}
-      >
-        <boxGeometry args={[3.6, 2.16, 0.04]}/>
-      </mesh>
+      <RigidBody type="fixed">
+        <mesh
+          position={[0, 0.4, 0]}
+          rotation={[Math.PI * 0.5, 0, 0]}
+          material={chessBoardMaterials}
+        >
+          <boxGeometry args={[3.6, 2.16, 0.04]}/>
+        </mesh>
+      </RigidBody>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.3, 0]}>
         <circleGeometry args={[12, 64]}/>
         <meshBasicMaterial map={forestGround}/>

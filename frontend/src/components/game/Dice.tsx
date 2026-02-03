@@ -1,6 +1,9 @@
-import { Instance, Instances, useGLTF, useTexture } from "@react-three/drei"
+import { useGLTF, useTexture } from "@react-three/drei"
+import { InstancedRigidBodies, RigidBody } from "@react-three/rapier";
+import { useAtom } from "jotai";
 import { useEffect, useMemo, useRef } from "react";
 import { ShaderMaterial, Uniform } from "three";
+import { diceResetKeyAtom } from "../../utils/global-state";
 
 const vertex = `
     varying vec2 vUv;
@@ -31,12 +34,17 @@ const fragment = `
         gl_FragColor = vec4(textureColor.rgb, 0.9);
     }`;
 
+interface Dice {
+    key: string;
+    position: [number, number, number];
+    rotation: [number, number, number];
+    scale: number;
+}
+
 export default function Dice() {
      const { nodes } = useGLTF('/models/dice.glb') as any;
      const diceTexture = useTexture("/textures/dice_baked.jpg");
      diceTexture.flipY = false;
-
-     console.log(nodes)
 
      const diceMaterial = useMemo(() => 
         new ShaderMaterial({
@@ -45,16 +53,39 @@ export default function Dice() {
         uniforms: {uTexture: new Uniform(diceTexture)}
      }), [diceTexture]);
 
-    
 
-   
+    const dices: Dice[] = [
+        {
+            key: 'dice_1',
+            position: [0, 1.2, 0],
+            rotation: [2 * Math.PI * Math.random(), 0, 2 * Math.PI * Math.random()],
+            scale: 0.2,
+        },
+        {
+            key: 'dice_2',
+            position: [0.15, 1.2, 0],
+            rotation: [2 * Math.PI * Math.random(), 0, 2 * Math.PI * Math.random()],
+            scale: 0.2,
+        },
+        {
+            key: 'dice_3',
+            position: [-0.15, 1.2, 0],
+            rotation: [2 * Math.PI * Math.random(), 0, 2 * Math.PI * Math.random()],
+            scale: 0.2,
+        }
+    ]
+
+    const [resetKey] = useAtom(diceResetKeyAtom);
+
 
     return (
-        <Instances geometry={nodes.dice.geometry} material={diceMaterial}>
-            <Instance scale={0.2} position={[0, 0.48, 0]} rotation={[0, 0, 0]}/>
-            <Instance scale={0.2} position={[0.2, 0.48, 0]}/>
-            <Instance scale={0.2} position={[-0.2, 0.48, 0]}/>
-        </Instances>
+        <InstancedRigidBodies key={resetKey} instances={dices} restitution={0.3}>
+            <instancedMesh 
+                args={[undefined, undefined, 3]}
+                geometry={nodes.dice.geometry} 
+                material={diceMaterial}
+            />
+        </InstancedRigidBodies>
     );
 }
 
