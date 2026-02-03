@@ -18,6 +18,7 @@ export default function Home() {
         </div>
         {/* {!(openRule || ruleExist) && !startGame && <NavBar/>} */}
         {openRule && <BackButton onClick={() => setOpenRule(false)} name="返回"/>}
-        {startGame && gameInProcess && <GamePanels />}
+        {/* {startGame && gameInProcess && <GamePanels />} */}
+        <GamePanels />
     </main>
 }

@@ -7,6 +7,7 @@ import chessBoardVertex from "./shaders/chessBoardVertex.glsl";
 import chessBoardFragment from "./shaders/chessBoardFragment.glsl";
 import { startGameAtom } from "../../utils/global-state";
 import ChessPieces from "./ChessPieces";
+import Dice from "./Dice";
 
 
 export default function GameProcess() {
@@ -85,5 +86,6 @@ export default function GameProcess() {
         <meshBasicMaterial map={forestGround}/>
       </mesh>
       <ChessPieces />
+      <Dice />
     </group>);
 }

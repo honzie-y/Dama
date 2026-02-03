@@ -114,12 +114,12 @@ main {
 }
 
 
-/* GAME IN PROCESS */
+/* GAME IN PROCESS PANEL*/
 
 .game-panel {
   position: absolute;
-  width: calc(300px + 3vw);
-  height: calc(100svh / 3);
+  width: 345px;
+  height: 270px;
   min-height: 0;
   z-index: 1;
   left: -300px;
@@ -154,24 +154,50 @@ main {
 
 .game-panel-title {
   font-family: 'Long Cang', cursive;
-  font-size: clamp(1rem, calc(1vw + 2vh), 3rem);
+  font-size: 1.8rem;
   writing-mode: vertical-lr;
   margin: 0;
   position: absolute;
-  right: calc(1vw - 1vh);
+  right: 8.1px;
 }
 
 .game-panel-one {
   top: 0;
 }
 .game-panel-two {
-  top: calc(100svh / 3);
+  top: 270px;
 }
 
-.game-panel-three {
-  top: calc(100svh / 3 * 2);
+.game-info-panel {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 300px;
+  height: 200px;
+  display: flex;
+  justify-content: center;
+  z-index: 0;
 }
 
+.game-info-panel::after {
+  content: "";
+  position: absolute;
+  background: radial-gradient(circle at center, #e1d0ae, #ecd6a2);
+  filter: url("/noise.svg#paperNoise");
+  border-radius: 20px 20px 20px 20px;
+  border: groove rgba(93, 75, 33, 0.403);
+  border-width: 3px 3px 3px 3px;
+  width: 294px;
+  height: 194px;
+  z-index: -1;
+  opacity: 0.9;
+}
+
+.game-info-panel-title {
+  font-family: 'Long Cang', cursive;
+  font-size: 1.8rem;
+  padding: 5px;
+}
 
 
 /* HORSECOIN PAGE */

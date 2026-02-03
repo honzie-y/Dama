@@ -3,6 +3,8 @@ import GameScene from "./GameScene";
 import { Perf } from "r3f-perf";
 import CameraSetting, { cameraDefault } from "./CameraSetting";
 import { OrbitControls } from "@react-three/drei";
+import { Suspense } from "react";
+import { Physics } from "@react-three/rapier";
 
 
 export default function ThreeDScene() {
@@ -16,9 +18,13 @@ export default function ThreeDScene() {
                 position: cameraDefault.position,
             }}
         >
-            <CameraSetting />
-            <GameScene />
-            <Perf />
-            <OrbitControls target={[8, 0, -15]}/>
+            <Suspense>
+                <Physics debug>
+                    <CameraSetting />
+                    <GameScene />
+                    <Perf position="bottom-right"/>
+                    <OrbitControls target={[8, 0, -15]}/>
+                </Physics>
+            </Suspense>
         </Canvas>)
 }
