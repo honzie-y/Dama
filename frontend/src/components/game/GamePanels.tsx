@@ -16,8 +16,6 @@ export default function GamePanels() {
         openClassTwo === "" ? setOpenClassTwo("game-panel-open") : setOpenClassTwo("");
     }
 
-    
-
     return <>
         <div className={`game-panel game-panel-one ${openClassOne}`} onClick={togglePanelOne}>
             <p className="game-panel-title">我的马棋</p>
@@ -28,7 +26,7 @@ export default function GamePanels() {
         <div className="game-info-panel">
             <p className="game-info-panel-title">奖惩统计</p>
         </div>
-        <div className="dice-button" onClick={() => setResetDiceKey(prev => prev + 1)}>
+        <div className="dice-button" onClick={() => (setResetDiceKey(prev => prev + 1))}>
             <p className="dice-button-text">掷骰子</p>
         </div>
     </>;

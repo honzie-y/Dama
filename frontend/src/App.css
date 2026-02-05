@@ -123,8 +123,6 @@ main {
   min-height: 0;
   z-index: 1;
   left: -300px;
-  background: radial-gradient(circle at center, #e1d0ae, #ecd6a2);
-  filter: url("/noise.svg#paperNoise");
   border-radius: 0px 20px 20px 0px;
   border: groove rgba(93, 75, 33, 0.403);
   border-width: 3px 3px 3px 0px;
@@ -138,13 +136,23 @@ main {
   transition: transform 0.5s ease-in-out;
 }
 
+
+.game-panel::before {
+  content: "";
+  position: absolute;
+  background: radial-gradient(circle at center, #e1d0ae, #ecd6a2);
+  filter: url("/noise.svg#paperNoise");
+  width: 342px;
+  height: 264px;
+}
+
 .game-panel-open {
   transform: translateX(300px);
 }
 
 @keyframes panelAppear {
   0% {
-    transform: translateX(-3vw);
+    transform: translateX(-45px);
   }
   100% {
     transform: translateX(0);
@@ -177,16 +185,16 @@ main {
   display: flex;
   justify-content: center;
   z-index: 0;
+  border-radius: 20px 20px 20px 20px;
+  border: groove rgba(93, 75, 33, 0.403);
+  border-width: 3px 3px 3px 3px;
 }
 
-.game-info-panel::after {
+.game-info-panel::before {
   content: "";
   position: absolute;
   background: radial-gradient(circle at center, #e1d0ae, #ecd6a2);
   filter: url("/noise.svg#paperNoise");
-  border-radius: 20px 20px 20px 20px;
-  border: groove rgba(93, 75, 33, 0.403);
-  border-width: 3px 3px 3px 3px;
   width: 294px;
   height: 194px;
   z-index: -1;
@@ -201,8 +209,6 @@ main {
 
 .dice-button {
   position: absolute;
-  background: radial-gradient(circle at center, #e1d0ae, #ecd6a2);
-  filter: url("/noise.svg#paperNoise");
   border-radius: 20px 20px 20px 20px;
   border: groove rgba(93, 75, 33, 0.403);
   border-width: 3px 3px 3px 3px;
@@ -210,6 +216,17 @@ main {
   top: 2rem;
   width: 120px;
   left: calc(50vw - 60px);
+  overflow: hidden;
+}
+
+.dice-button::before {
+  content: "";
+  position: absolute;
+  background: radial-gradient(circle at center, #e1d0ae, #ecd6a2);
+  filter: url("/noise.svg#paperNoise");
+  width: 114px;
+  height: calc(1.8rem + 20px);
+  z-index: -1;
 }
 
 .dice-button-text {

@@ -23,7 +23,7 @@ export default function ThreeDScene() {
                     <CameraSetting />
                     <GameScene />
                     <Perf position="bottom-right"/>
-                    <OrbitControls target={[8, 0, -15]}/>
+                    <OrbitControls enabled target={[8, 0, -15]} minDistance={2} maxDistance={6}/>
                 </Physics>
             </Suspense>
         </Canvas>)
