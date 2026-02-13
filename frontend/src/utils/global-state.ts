@@ -6,4 +6,4 @@ export const gameInProcessAtom = atom(false);
 export const ruleExistAtom = atom(false);
 export const ruleTransparentAtom = atom(true);
 export const diceResetKeyAtom = atom(0);
-export const dicePointsAtom = atom([1, 1, 1]);
+export const diceThrowAtom = atom(true);

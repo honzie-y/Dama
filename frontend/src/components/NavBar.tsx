@@ -16,7 +16,7 @@ export default function NavBar() {
     return <nav className="navbar">
          <div className="nav-page" onClick={() => setStartGame(true)}>
             <img src="/icons/horse.png" alt="horse-icon" className="horse-icon"/>
-            <h2>开始游戏</h2>
+            <h2>加入游戏</h2>
         </div>
         <div className="nav-page" onClick={() => setOpenRule(true)}>
             <img src="/icons/horse.png" alt="horse-icon" className="horse-icon"/>

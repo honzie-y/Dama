@@ -61,13 +61,12 @@ export default function GameProcess() {
     
     useFrame((_, delta) => {
       startGameMove(delta);
-
     });
 
     return (
     <group 
       position={[8, 0, -15]} 
-      rotation={[0, -Math.PI * 0, 0]}
+      rotation={[0, -Math.PI * 0.3, 0]}
       ref={pavillionRef}
     >
       <mesh

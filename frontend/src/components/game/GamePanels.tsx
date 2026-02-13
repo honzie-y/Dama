@@ -1,12 +1,14 @@
 import { useAtom } from "jotai";
 import { useState } from "react";
-import { diceResetKeyAtom } from "../../utils/global-state";
+import { diceResetKeyAtom, diceThrowAtom } from "../../utils/global-state";
 
 
 export default function GamePanels() {
     const [openClassOne, setOpenClassOne] = useState("");
     const [openClassTwo, setOpenClassTwo] = useState("");
+    const [openClassThree, setOpenClassThree] = useState("");
     const [resetDiceKey, setResetDiceKey] = useAtom(diceResetKeyAtom);
+    const [diceThrow, setDiceThrow] = useAtom(diceThrowAtom);
 
     const togglePanelOne = () => {
         openClassOne === "" ? setOpenClassOne("game-panel-open") : setOpenClassOne("");
@@ -16,18 +18,24 @@ export default function GamePanels() {
         openClassTwo === "" ? setOpenClassTwo("game-panel-open") : setOpenClassTwo("");
     }
 
+    const togglePanelThree = () => {
+        openClassThree === "" ? setOpenClassThree("game-panel-open") : setOpenClassThree("");
+    }
+
+
     return <>
         <div className={`game-panel game-panel-one ${openClassOne}`} onClick={togglePanelOne}>
             <p className="game-panel-title">我的马棋</p>
         </div>
         <div className={`game-panel game-panel-two ${openClassTwo}`} onClick={togglePanelTwo}>
-            <p className="game-panel-title">我的博采</p>
+            <p className="game-panel-title">博采记录</p>
         </div>
-        <div className="game-info-panel">
-            <p className="game-info-panel-title">奖惩统计</p>
+        <div className={`game-panel game-panel-three ${openClassThree}`} onClick={togglePanelThree}>
+            <p className="game-panel-title">奖惩统计</p>
         </div>
-        <div className="dice-button" onClick={() => (setResetDiceKey(prev => prev + 1))}>
+        <button disabled={diceThrow} className={`dice-button`} onClick={() => {setResetDiceKey(prev => prev + 1); setDiceThrow(true);}}>
             <p className="dice-button-text">掷骰子</p>
-        </div>
+        </button>
+       
     </>;
 }

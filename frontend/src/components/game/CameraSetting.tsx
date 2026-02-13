@@ -4,10 +4,10 @@ import { Vector3 } from "three";
 import { gameInProcessAtom, openRuleAtom, ruleExistAtom, ruleTransparentAtom, startGameAtom } from "../../utils/global-state.ts";
 
 
-export const cameraTarget = { value: new Vector3(8, 0, -15) }; // default: Vector3(0, 4, 0)
+export const cameraTarget = { value: new Vector3(0, 4, 0) }; // default: Vector3(0, 4, 0)
 
 export const cameraDefault = { 
-    position: new Vector3(8, 3, -14), // default: Vector3(0, 4, 10)
+    position: new Vector3(0, 4, 10), // default: Vector3(0, 4, 10)
     target: new Vector3(0, 4, 0), 
 };
 

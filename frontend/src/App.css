@@ -23,7 +23,7 @@ main {
 
 .home-main {
   display: flex;
-  /* align-items: center; */
+  align-items: center;
   position: relative;
 }
 
@@ -119,7 +119,7 @@ main {
 .game-panel {
   position: absolute;
   width: 345px;
-  height: 270px;
+  height: clamp(200px, calc(100vh / 3), 300px);
   min-height: 0;
   z-index: 1;
   left: -300px;
@@ -143,7 +143,7 @@ main {
   background: radial-gradient(circle at center, #e1d0ae, #ecd6a2);
   filter: url("/noise.svg#paperNoise");
   width: 342px;
-  height: 264px;
+  height: clamp(194px, calc(100vh / 3 - 6px), 294px);
 }
 
 .game-panel-open {
@@ -173,60 +173,36 @@ main {
   top: 0;
 }
 .game-panel-two {
-  top: 270px;
+  top: clamp(200px, calc(100vh / 3), 300px);
 }
 
-.game-info-panel {
-  position: absolute;
-  right: 0;
-  top: 0;
-  width: 300px;
-  height: 200px;
-  display: flex;
-  justify-content: center;
-  z-index: 0;
-  border-radius: 20px 20px 20px 20px;
-  border: groove rgba(93, 75, 33, 0.403);
-  border-width: 3px 3px 3px 3px;
-}
-
-.game-info-panel::before {
-  content: "";
-  position: absolute;
-  background: radial-gradient(circle at center, #e1d0ae, #ecd6a2);
-  filter: url("/noise.svg#paperNoise");
-  width: 294px;
-  height: 194px;
-  z-index: -1;
-  opacity: 0.9;
-}
-
-.game-info-panel-title {
-  font-family: 'Long Cang', cursive;
-  font-size: 1.8rem;
-  padding: 5px;
+.game-panel-three {
+  top: clamp(400px, calc(100vh / 3 * 2), 600px);
 }
 
 .dice-button {
+  all: unset;
   position: absolute;
   border-radius: 20px 20px 20px 20px;
   border: groove rgba(93, 75, 33, 0.403);
   border-width: 3px 3px 3px 3px;
-  cursor: pointer;
   top: 2rem;
   width: 120px;
   left: calc(50vw - 60px);
   overflow: hidden;
+  cursor: pointer;
 }
+
 
 .dice-button::before {
   content: "";
   position: absolute;
   background: radial-gradient(circle at center, #e1d0ae, #ecd6a2);
   filter: url("/noise.svg#paperNoise");
-  width: 114px;
+  width: 120px;
   height: calc(1.8rem + 20px);
   z-index: -1;
+  
 }
 
 .dice-button-text {
@@ -237,6 +213,9 @@ main {
   text-align: center;
 }
 
+.dice-button:disabled{
+  cursor: not-allowed;
+}
 
 /* HORSECOIN PAGE */
 

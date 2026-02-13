@@ -1,9 +1,9 @@
 import { useGLTF, useTexture } from "@react-three/drei"
-import { euler, RigidBody, type RapierRigidBody } from "@react-three/rapier";
+import { RigidBody, type RapierRigidBody } from "@react-three/rapier";
 import { useAtom } from "jotai";
-import { useCallback, useEffect, useMemo, useRef, type Ref } from "react";
-import { Euler, Quaternion, ShaderMaterial, Uniform, Vector3 } from "three";
-import { dicePointsAtom, diceResetKeyAtom } from "../../utils/global-state";
+import { memo, useCallback, useRef } from "react";
+import { Quaternion, Uniform, Vector3 } from "three";
+import { diceResetKeyAtom } from "../../utils/global-state";
 
 const vertex = `
     varying vec2 vUv;
@@ -41,20 +41,15 @@ interface Dice {
     scale: number;
 }
 
-export default function Dice() {
+export const dicesPoints = [0, 0, 0];
+
+function Dice() {
      const { nodes } = useGLTF('/models/dice.glb') as any;
      const diceTexture = useTexture("/textures/dice_baked.jpg");
      diceTexture.flipY = false;
 
-     const diceMaterial = useMemo(() => 
-        new ShaderMaterial({
-        vertexShader: vertex,
-        fragmentShader: fragment,
-        uniforms: {uTexture: new Uniform(diceTexture)}
-     }), [diceTexture]);
 
-
-    const dices: Dice[] = useMemo(() => [
+    const dices: Dice[] = [
         {
             key: 'dice_0',
             position: [0, 1.2, 0],
@@ -73,12 +68,11 @@ export default function Dice() {
             rotation: [2 * Math.PI * Math.random(), 0, 2 * Math.PI * Math.random()],
             scale: 0.2,
         }
-    ], []);
+    ];
 
     const [diceResetKey] = useAtom(diceResetKeyAtom);
-    const [dicePoints, setDicePoints] = useAtom(dicePointsAtom);
     const dicesRef = useRef<RapierRigidBody[]>([]);
-
+    
     const getPointAfterSleep = useCallback((index: number) => {
         if(dicesRef.current[index]) {
             const body = dicesRef.current[index];
@@ -93,7 +87,7 @@ export default function Dice() {
                 {value: 4, direction: new Vector3(1, 0, 0)},
             ]
 
-            let topFace = 0;
+            let topFace = -1;
             const worldUp = new Vector3(0, 1, 0);
             let maxDot = -Infinity;
 
@@ -107,8 +101,7 @@ export default function Dice() {
                     topFace = face.value;
                 }
             }
-
-            setDicePoints(dicePoints.map((value, i) => i == index ? topFace : value));
+            dicesPoints[index] = topFace;
         }
     }, []);
 
@@ -145,3 +138,5 @@ export default function Dice() {
 }
 
 useGLTF.preload('/models/dice.glb');
+
+export default memo(Dice);

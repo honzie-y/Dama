@@ -1,9 +1,13 @@
 import { useGLTF, useTexture } from "@react-three/drei";
 import { tilesInfo } from "./game-data/tiles-info";
+import { useReducer } from "react";
+import { gameReducer } from "./game-data/players-state";
 
 export default function ChessPieces() {
 
     const { nodes } = useGLTF("/models/coin.glb") as any;
+    
+    const [state, dispatch] = useReducer(gameReducer, { players:[], currentPlayer: 0, turnCount: 0});
 
     const [coinTexture1, coinTexture2, coinTexture3, coinTexture4, coinTexture5] = useTexture([
         "/textures/coins/coin1-texture-cprsed.jpg",
@@ -17,7 +21,7 @@ export default function ChessPieces() {
     coinTexture3.flipY = false;
     coinTexture4.flipY = false;
     coinTexture5.flipY = false;
-  
+
 
     return (
     <group 
@@ -25,15 +29,6 @@ export default function ChessPieces() {
     >
         <mesh position={tilesInfo[0].pos1} scale={0.06} geometry={nodes.Cylinder.geometry}>
             <meshBasicMaterial map={coinTexture1} color={"#e1d0ae"}/>
-        </mesh>
-        <mesh position={tilesInfo[0].pos2} scale={0.06} geometry={nodes.Cylinder.geometry}>
-            <meshBasicMaterial map={coinTexture2} color={"#e1d0ae"}/>
-        </mesh>
-        <mesh position={tilesInfo[0].pos3} scale={0.06} geometry={nodes.Cylinder.geometry}>
-            <meshBasicMaterial map={coinTexture3} color={"#e1d0ae"}/>
-        </mesh>
-        <mesh position={tilesInfo[0].pos4} scale={0.06} geometry={nodes.Cylinder.geometry}>
-            <meshBasicMaterial map={coinTexture4} color={"#e1d0ae"}/>
         </mesh>
     </group>);
 }
