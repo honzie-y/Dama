@@ -60,6 +60,8 @@ func main() {
 		log.Fatal("failed to reach database server:", err)
 	}
 
+	defer postgresDB.Close()
+
 	if err := router.Run(":8080"); err != nil {
 		fmt.Println("Failed to start server", err)
 	}
