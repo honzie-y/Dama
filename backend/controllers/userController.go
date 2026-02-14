@@ -50,5 +50,7 @@ func VerifyPassword(password, encoded string) bool {
 }
 
 func RegisterUser(db *gorm.DB) gin.HandlerFunc {
-	
+	return func(c *gin.Context) {
+		
+	}
 }

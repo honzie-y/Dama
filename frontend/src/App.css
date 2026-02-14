@@ -24,6 +24,7 @@ main {
 .home-main {
   display: flex;
   align-items: center;
+  justify-content: center;
   position: relative;
 }
 
@@ -40,7 +41,7 @@ main {
   position: absolute;
   display: flex;
   flex-direction: column;
-  gap: 5rem;
+  gap: clamp(3rem, 10vh, 5rem);
   left: 5vw;
 }
 
@@ -111,6 +112,26 @@ main {
 
 .back-button:hover .horse-icon {
   animation: jump 1s infinite;
+}
+
+.mini-profile {
+  position: absolute;
+  top: 2rem;
+  align-self: baseline;
+  text-align: center;
+}
+
+.mini-profile h1 {
+  font-family: 'Long Cang', cursive;
+  font-size: clamp(2rem, 5vw, 5rem);;
+}
+
+.mini-profile a {
+  text-decoration: none;
+  color: black;
+  font-family: 'Long Cang', cursive;
+  font-size: clamp(1rem, 2vw, 2rem);
+  cursor: pointer;
 }
 
 
@@ -188,7 +209,7 @@ main {
   border-width: 3px 3px 3px 3px;
   top: 2rem;
   width: 120px;
-  left: calc(50vw - 60px);
+  /* left: calc(50vw - 63px); */
   overflow: hidden;
   cursor: pointer;
 }
@@ -215,6 +236,105 @@ main {
 
 .dice-button:disabled{
   cursor: not-allowed;
+}
+
+/* AUTH PAGE*/
+
+.auth-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-container {
+  --block-with: 600px;
+  --block-height: 700px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: var(--block-with);
+  height: var(--block-height);
+  border: groove rgba(93, 75, 33, 0.403);
+  border-width: 3px;
+  border-radius: 20px;
+}
+
+.auth-container::before {
+  content: "";
+  position: absolute;
+  width: calc(var(--block-with) - 6px);
+  height: calc(var(--block-height) - 6px);
+  background-image: radial-gradient(circle at center, #f8f0e0, #e8daba);
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.1), inset 0 0 3px rgba(0, 0, 0, 0.1);
+  filter: url("/noise.svg#paperNoise");
+  z-index: -1;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  margin: auto;
+}
+
+.auth-form h1 {
+  font-family: 'Long Cang', cursive;
+  font-size: clamp(3rem, 4vw, 4rem);
+}
+
+.auth-input {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.auth-input label {
+  font-family: 'Long Cang', cursive;
+  font-size: clamp(1.3rem, 2vw, 2rem);
+}
+
+.auth-input input {
+  box-sizing: border-box;
+  padding: 0.5rem;
+  border: 2px solid #a9925e;
+  border-radius: 10px;
+  font-size: clamp(1.2rem, 1.2vw, 2rem);
+}
+
+.auth-input input:focus {
+  outline: none;
+  border-color: #ffffff;
+}
+
+.auth-form button {
+  all: unset;
+  padding: 0.5rem 1rem;
+  border: 2px solid #a9925e;
+  border-radius: 10px;
+  font-family: 'Long Cang', cursive;
+  font-size: clamp(1.2rem, 2vw, 2rem);
+  cursor: pointer;
+}
+
+.auth-form button:hover {
+  background-color: #a9925e;
+  color: white;
+}
+
+.auth-form button:disabled {
+  cursor: not-allowed;
+}
+
+.auth-form p {
+  font-family: 'Long Cang', cursive;
+  font-size: clamp(1.2rem, 2vw, 2rem);
+}
+
+.auth-form p span {
+  cursor: pointer;
+  color: #a9925e;
+  text-decoration: underline;
 }
 
 /* HORSECOIN PAGE */

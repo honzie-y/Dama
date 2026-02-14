@@ -95,7 +95,7 @@ export default function HorseCoin() {
 
 
     return <main className="horsecoin-main">
-        <BackButton onClick={() => {navigate("/")}} name="返回"/>
+        <BackButton onClick={() => navigate("/")} name="返回"/>
         <section className="horsecoin-section-one">
             <h1 className="horsecoin-title">打马钱币简述</h1>
             <div className="horsecoin-partone">

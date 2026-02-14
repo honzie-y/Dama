@@ -87,7 +87,7 @@ export default function GameProcess() {
         <circleGeometry args={[12, 64]}/>
         <meshBasicMaterial map={forestGround}/>
       </mesh>
-      <ChessPieces />
-      <Dice />
+      {startGame && <ChessPieces />}
+      {startGame && <Dice />}
     </group>);
 }

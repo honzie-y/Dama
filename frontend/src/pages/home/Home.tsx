@@ -4,6 +4,7 @@ import BackButton from "../../components/BackButton";
 import { gameInProcessAtom, openRuleAtom, ruleExistAtom, startGameAtom } from "../../utils/global-state";
 import GamePanels from "../../components/game/GamePanels";
 import NavBar from "../../components/NavBar";
+import Profile from "../../components/Profile";
 
 export default function Home() {
 
@@ -19,5 +20,6 @@ export default function Home() {
         {!(openRule || ruleExist) && !startGame && <NavBar/>}
         {openRule && <BackButton onClick={() => setOpenRule(false)} name="返回"/>}
         {startGame && gameInProcess && <GamePanels />}
+        <Profile />
     </main>
 }

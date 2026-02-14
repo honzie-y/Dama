@@ -1,5 +1,6 @@
 import { atom, useAtom } from "jotai"
 import { openRuleAtom, startGameAtom } from "../utils/global-state";
+import { Link } from "react-router";
 
 
 const navbarInfo = [
@@ -14,19 +15,19 @@ export default function NavBar() {
     const [startGame, setStartGame] = useAtom(startGameAtom);
     
     return <nav className="navbar">
-         <div className="nav-page" onClick={() => setStartGame(true)}>
+        <div className="nav-page" onClick={() => setStartGame(true)}>
             <img src="/icons/horse.png" alt="horse-icon" className="horse-icon"/>
-            <h2>加入游戏</h2>
+            <h2>开始游戏</h2>
         </div>
         <div className="nav-page" onClick={() => setOpenRule(true)}>
             <img src="/icons/horse.png" alt="horse-icon" className="horse-icon"/>
             <h2>打马游戏规则</h2>
         </div>
         {navbarInfo.map((page) => {
-            return <a href={page.link} key={page.name} className="nav-page">
+            return <Link to={page.link} key={page.name} className="nav-page">
                 <img src="/icons/horse.png" alt="horse-icon" className="horse-icon"/>
                 <h2>{page.name}</h2>
-            </a>
+            </Link>
         })}
     </nav>
 }
