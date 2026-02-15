@@ -19,8 +19,8 @@ type User struct {
 }
 
 type UserLogin struct {
-	Email string `json:"email" validate:"required,email"`
-	Password string `json:"password" validate:"required,min=8,password"`
+	Email string `json:"email" validate:"required,email" binding:"required"`
+	Password string `json:"password" validate:"required,min=8,password" binding:"required"`
 }
 
 type UserResponse struct {

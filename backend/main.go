@@ -10,6 +10,7 @@ import (
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 	"github.com/honzie-y/horse-coin/backend/database"
+	routes "github.com/honzie-y/horse-coin/backend/routes/http"
 	"github.com/joho/godotenv"
 	"gorm.io/gorm"
 )
@@ -61,6 +62,8 @@ func main() {
 	}
 
 	defer postgresDB.Close()
+
+	routes.SetupRoutes(router, db)
 
 	if err := router.Run(":8080"); err != nil {
 		fmt.Println("Failed to start server", err)
