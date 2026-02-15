@@ -280,7 +280,7 @@ main {
 
 .auth-form h1 {
   font-family: 'Long Cang', cursive;
-  font-size: clamp(3rem, 4vw, 4rem);
+  font-size: 3rem;
 }
 
 .auth-input {
@@ -291,7 +291,7 @@ main {
 
 .auth-input label {
   font-family: 'Long Cang', cursive;
-  font-size: clamp(1.3rem, 2vw, 2rem);
+  font-size: 1.5rem;
 }
 
 .auth-input input {
@@ -299,7 +299,7 @@ main {
   padding: 0.5rem;
   border: 2px solid #a9925e;
   border-radius: 10px;
-  font-size: clamp(1.2rem, 1.2vw, 2rem);
+  font-size: 1.2rem;
 }
 
 .auth-input input:focus {
@@ -313,7 +313,7 @@ main {
   border: 2px solid #a9925e;
   border-radius: 10px;
   font-family: 'Long Cang', cursive;
-  font-size: clamp(1.2rem, 2vw, 2rem);
+  font-size: 1.5rem;
   cursor: pointer;
 }
 
@@ -328,10 +328,10 @@ main {
 
 .auth-form p {
   font-family: 'Long Cang', cursive;
-  font-size: clamp(1.2rem, 2vw, 2rem);
+  font-size: 1.5rem;
 }
 
-.auth-form p span {
+.auth-form p a{
   cursor: pointer;
   color: #a9925e;
   text-decoration: underline;
