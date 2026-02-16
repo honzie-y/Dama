@@ -6,6 +6,7 @@ import (
 	"crypto/subtle"
 	"encoding/base64"
 	"fmt"
+	"log"
 	"net/http"
 	"strings"
 	"time"
@@ -70,6 +71,7 @@ func RegisterUser(db *gorm.DB) gin.HandlerFunc {
 
 		if err := validate.Struct(user); err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Validation failed", "details": err.Error()})
+			log.Printf("Validation error: %v, username: %s, email: %s", err.Error(), user.Username, user.Email)
 			return
 		}
 
@@ -96,7 +98,6 @@ func RegisterUser(db *gorm.DB) gin.HandlerFunc {
 			return
 		}
 
-		user.UserID = uuid.New().String()
 		user.Password = hashedPassword
 		user.GameCoins = startGameCoins
 
@@ -137,7 +138,7 @@ func LoginUser(db *gorm.DB) gin.HandlerFunc {
 			return
 		}
 
-		token, refreshToken, err := utils.GenerateAllTokens(foundUser.Email, foundUser.Username, foundUser.UserID, foundUser.Role)
+		token, refreshToken, err := utils.GenerateAllTokens(foundUser.Email, foundUser.Username,foundUser.Role, foundUser.UserID)
 
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to generate tokens"})
@@ -183,7 +184,7 @@ func LoginUser(db *gorm.DB) gin.HandlerFunc {
 func LogoutUser(db *gorm.DB) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var UserLogout struct {
-			UserID string `json:"user_id" binding:"required"`
+			UserID uuid.UUID `json:"user_id" binding:"required"`
 		}
 
 		err := c.ShouldBindJSON(&UserLogout)
@@ -253,7 +254,7 @@ func RefreshTokenHandler(db *gorm.DB) gin.HandlerFunc {
 			return
 		}
 
-		newToken, newRefreshToken, _ := utils.GenerateAllTokens(foundUser.Email, foundUser.Username, foundUser.UserID, foundUser.Role)
+		newToken, newRefreshToken, _ := utils.GenerateAllTokens(foundUser.Email, foundUser.Username, foundUser.Role, foundUser.UserID)
 		err = utils.UpdateAllTokens(newToken, newRefreshToken, foundUser.UserID, db)
 
 		if err != nil {

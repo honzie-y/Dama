@@ -1,15 +1,19 @@
 package models
 
-import "time"
+import (
+	"time"
+
+	"github.com/google/uuid"
+)
 
 // TODO: Add validation tags for password
 
 type User struct {
 	ID uint `json:"id" gorm:"primaryKey;autoIncrement"`
-	UserID string `json:"user_id" gorm:"uniqueIndex;not null"`
+	UserID uuid.UUID `json:"user_id" gorm:"type:uuid;not null;index;unique;default:gen_random_uuid()"`
 	Email string `json:"email" gorm:"unique;not null" validate:"required,email"`
-	Username string `json:"username" gorm:"unique;not null" validate:"required,min=1,max=20"`
-	Password string `json:"-" gorm:"not null" validate:"required,min=8,password"`
+	Username string `json:"username" gorm:"unique;not null" validate:"required,min=2,max=20"`
+	Password string `json:"password" gorm:"not null" validate:"required,min=8,password"`
 	Role string `json:"role" gorm:"default:USER" validate:"oneof=ADMIN USER"`
 	GameCoins int `json:"game_coins" gorm:"not null"`
 	Token string `json:"token"`
@@ -24,7 +28,7 @@ type UserLogin struct {
 }
 
 type UserResponse struct {
-	UserID string `json:"user_id"`
+	UserID uuid.UUID `json:"user_id"`
 	Email string `json:"email"`
 	Username string `json:"username"`
 	Role string `json:"role"`
@@ -33,5 +37,5 @@ type UserResponse struct {
 
 type Player struct {
 	ID int
-	UserID string
+	UserID uuid.UUID
 }

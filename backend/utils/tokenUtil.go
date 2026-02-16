@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
+	"github.com/google/uuid"
 	"github.com/honzie-y/horse-coin/backend/models"
 	"gorm.io/gorm"
 )
@@ -14,7 +15,7 @@ import (
 type SignedDetails struct {
 	Email string `json:"email"`
 	Username string `json:"username"`
-	UserID string `json:"user_id"`
+	UserID uuid.UUID `json:"user_id"`
 	Role string `json:"role"`
 	jwt.RegisteredClaims
 }
@@ -22,7 +23,7 @@ type SignedDetails struct {
 var SECRET_KEY string = os.Getenv("SECRET_KEY")
 var SECRET_REFRESH_KEY string = os.Getenv("SECRET_REFRESH_KEY")
 
-func GenerateAllTokens(email, username, userID, role string) (string, string, error) {
+func GenerateAllTokens(email, username, role string, userID uuid.UUID) (string, string, error) {
 	claims := &SignedDetails{
 		Email: email,
 		Username: username,
@@ -62,7 +63,7 @@ func GenerateAllTokens(email, username, userID, role string) (string, string, er
 	return signedToken, signedRefreshToken, nil
 }
 
-func UpdateAllTokens(signedToken, signedRefreshToken string, userID string, db *gorm.DB) error {
+func UpdateAllTokens(signedToken, signedRefreshToken string, userID uuid.UUID, db *gorm.DB) error {
 	var ctx, cancel = context.WithTimeout(context.Background(), 100*time.Second)
 	defer cancel()
 
