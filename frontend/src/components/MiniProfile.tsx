@@ -15,7 +15,10 @@ function MiniProfile() {
         <div className="mini-profile">
             <h1>你好，<span className="mini-profile-username">{auth?.username || "游客"}</span>！</h1>
             {!auth && <Link to={"/login"}>注册/登录</Link>}
-            {auth && <button className="logout-button" onClick={handleLogout} disabled={loading}>退出登录</button>}
+            {auth && 
+            <button className="logout-button" onClick={handleLogout} disabled={loading}>
+                退出登录
+            </button>}
         </div>
     );
 }
