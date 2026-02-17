@@ -1,5 +1,5 @@
 import { useState } from "react"
-import axiosClient from "../api/axiosConfig"
+import axiosClient from "../config/axiosConfig"
 import toast from "react-hot-toast";
 
 const useSignup = () => {

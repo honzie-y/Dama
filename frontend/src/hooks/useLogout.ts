@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
-import axiosClient from "../api/axiosConfig";
+import axiosClient from "../config/axiosConfig";
 import toast from "react-hot-toast";
 
 const useLogout = () => {
