@@ -107,7 +107,9 @@ function Dice() {
 
 
     return (
-        <group>
+        <group
+            visible={false}
+        >
         {dices.map((dice, index) => (
             <RigidBody
                 ref={(el) => {

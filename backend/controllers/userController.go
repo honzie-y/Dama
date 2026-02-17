@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"crypto/subtle"
 	"encoding/base64"
+	"errors"
 	"fmt"
 	"log"
 	"net/http"
@@ -183,19 +184,15 @@ func LoginUser(db *gorm.DB) gin.HandlerFunc {
 
 func LogoutUser(db *gorm.DB) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		var UserLogout struct {
-			UserID uuid.UUID `json:"user_id" binding:"required"`
-		}
-
-		err := c.ShouldBindJSON(&UserLogout)
+		userID, err := GetUserIDFromContext(c)
 		if err != nil {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request payload"})
+			c.JSON(http.StatusUnauthorized, gin.H{"error": err.Error()})
 			return
 		}
 
-		fmt.Println("User ID from Logout request:", UserLogout.UserID)
+		fmt.Println("User ID from Logout request:", userID)
 
-		err = utils.UpdateAllTokens("", "", UserLogout.UserID, db)
+		err = utils.UpdateAllTokens("", "", userID, db)
 		
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Error logging out"})
@@ -268,4 +265,20 @@ func RefreshTokenHandler(db *gorm.DB) gin.HandlerFunc {
 
 		c.JSON(http.StatusOK, gin.H{"message": "Tokens refreshed"})
 	}
+}
+
+func GetUserIDFromContext(c *gin.Context) (uuid.UUID, error) {
+	userIDRaw, exists := c.Get("userID")
+
+	if !exists {
+		return uuid.Nil, errors.New("User not found in context")
+	}
+
+	userID, ok := userIDRaw.(uuid.UUID)
+
+	if !ok {
+		return uuid.Nil, errors.New("Invalid user ID type")
+	}
+
+	return userID, nil
 }

@@ -6,6 +6,7 @@ import (
 	"os"
 	"time"
 
+	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
 	"github.com/honzie-y/horse-coin/backend/models"
@@ -119,4 +120,14 @@ func ValidateRefreshToken(tokenString string) (*SignedDetails, error) {
 	}
 
 	return claims, nil
+}
+
+
+func GetAccessToken(c *gin.Context) (string, error) {
+	tokenString, err := c.Cookie("access_token")
+	if err != nil {
+		return "", nil
+	}
+
+	return tokenString, nil
 }

@@ -65,7 +65,7 @@ export default function GameProcess() {
 
     return (
     <group 
-      position={[8, 0, -15]} 
+      position={[0, 0, -15]} 
       rotation={[0, -Math.PI * 0.3, 0]}
       ref={pavillionRef}
     >
@@ -87,7 +87,7 @@ export default function GameProcess() {
         <circleGeometry args={[12, 64]}/>
         <meshBasicMaterial map={forestGround}/>
       </mesh>
-      {startGame && <ChessPieces />}
-      {startGame && <Dice />}
+      <ChessPieces />
+      <Dice />
     </group>);
 }

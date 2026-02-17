@@ -77,7 +77,7 @@ function Signup() {
                     disabled={!isEmailValid || 
                     !handleInputErrors(email, username, password, confirmPassword) || loading}
                 > 
-                    {loading ? <span className="spinner"></span> : "注册"}
+                    {loading ? <span className="spinner"/> : "注册"}
                 </button>
 
                 <p>已经是注册玩家？<Link to={"/login"}>登录账号</Link></p>

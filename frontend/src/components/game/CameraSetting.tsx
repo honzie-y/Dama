@@ -23,8 +23,8 @@ export default function CameraSetting() {
     const RULE_THRESHOLD = 0.02;
 
     const gameCameraSetting = {
-        position: new Vector3(8, 3, -13), 
-        target: new Vector3(8, 0, -15), 
+        position: new Vector3(0, 3, -13), 
+        target: new Vector3(0, 0, -15), 
     };
 
     const startCameraMove = (delta: number) => {

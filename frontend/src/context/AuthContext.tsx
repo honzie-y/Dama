@@ -1,13 +1,23 @@
 import { createContext, useContext, useEffect, useState } from "react";
 
-const AuthContext = createContext({});
+type AuthContextType = {
+    auth: any;
+    setAuth: (user: any) => void;
+    loading: boolean;
+}
 
-const useAuth = () => {
+const AuthContext = createContext<AuthContextType>({
+    auth: null,
+    setAuth: () => {},
+    loading: true
+});
+
+export const useAuth = () => {
     return useContext(AuthContext);
 }
 
 export const AuthProvider = ({children} : {children: React.ReactNode}) => {
-    const [auth, setAuth] = useState()
+    const [auth, setAuth] = useState(null)
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {

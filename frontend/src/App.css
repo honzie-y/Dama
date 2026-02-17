@@ -53,20 +53,18 @@ main {
   z-index: -1;
 }
 
-.navbar {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  gap: clamp(3rem, 10vh, 5rem);
-  left: 5vw;
-}
+/* .navbar {
+  position: relative;
+  
+} */
 
 .nav-page {
   display: flex;
+  position: absolute;
   gap: 1rem;
   align-items: center;
   text-decoration: none;
-  color: black;
+  color: #5d491a;
   padding-top: 0.5rem;
   padding-bottom: 0.5rem;
   cursor: pointer;
@@ -77,6 +75,27 @@ main {
   font-size: clamp(2rem, 5vw, 4.5rem);
 }
 
+.start-game {
+  transform: translateY(5vh);
+}
+
+.game-rule {
+  writing-mode: vertical-rl;
+  transform: translateX(-40vw);
+  top: 10vh;
+}
+
+.horse-coin-page {
+  writing-mode: vertical-rl;
+  transform: translateX(25vw);
+  top: 10vh;
+}
+
+.game-intro-page {
+  writing-mode: vertical-rl;
+  transform: translateX(-25vw);
+  top: 10vh;
+}
 
 @keyframes jump {
   0%{
@@ -96,7 +115,7 @@ main {
 
 .horse-icon {
   aspect-ratio: 1 / 1;
-  width: 3rem;
+  width: clamp(2rem, 5vw, 4.5rem);
 }
 
 .nav-page:hover .horse-icon {
@@ -132,7 +151,7 @@ main {
 
 .mini-profile {
   position: absolute;
-  top: 2rem;
+  top: 1vh;
   align-self: baseline;
   text-align: center;
 }
@@ -148,6 +167,27 @@ main {
   font-family: 'Long Cang', cursive;
   font-size: clamp(1rem, 2vw, 2rem);
   cursor: pointer;
+}
+
+.mini-profile-username:hover {
+  cursor: pointer;
+  color: #e8c679;
+}
+
+.logout-button {
+  all: unset;
+  margin-top: 0.5rem;
+  padding: 0.5rem 1rem;
+  border: 2px solid #a9925e;
+  border-radius: 10px;
+  font-family: 'Long Cang', cursive;
+  font-size: clamp(1rem, 1.5vw, 2rem);
+  cursor: pointer;
+}
+
+.logout-button:hover {
+  background-color: #a9925e;
+  color: white;
 }
 
 

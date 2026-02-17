@@ -26,6 +26,7 @@ export default function ChessPieces() {
     return (
     <group 
         position={[0, 0.423, 0]}
+        visible={false}
     >
         <mesh position={tilesInfo[0].pos1} scale={0.06} geometry={nodes.Cylinder.geometry}>
             <meshBasicMaterial map={coinTexture1} color={"#e1d0ae"}/>
