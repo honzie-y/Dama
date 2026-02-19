@@ -190,12 +190,153 @@ main {
   color: white;
 }
 
+/* GAME MODE */
+
+.game-mode-container {
+  display:flex;
+  position: absolute;
+  width: 100vw;
+  height: 100svh;
+  top: 0;
+  left: 0;
+  background-color: rgba(0, 0, 0, 0.3)
+}
+
+.game-mode {
+  display: flex;
+  position: relative;
+  --game-mode-width: 300px;
+  --game-mode-height: 400px;
+  width: var(--game-mode-width);
+  height: var(--game-mode-height);
+  border: groove rgba(93, 75, 33, 0.403);
+  border-width: 3px;
+  border-radius: 10px;
+  z-index: 0;
+}
+
+
+.game-mode::before {
+  content: "";
+  position: absolute;
+  width: calc(var(--game-mode-width) - 6px);
+  height: calc(var(--game-mode-height) - 6px);
+  background-image: radial-gradient(circle at center, #f8f0e0, #e8daba);
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.1), inset 0 0 3px rgba(0, 0, 0, 0.1);
+  z-index: -1;
+}
+
+@keyframes gamemode-appear {
+  0% {
+    transform: translateY(calc(var(--game-mode-height) + 50vh));
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.game-mode-close {
+  background: transparent;
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border: groove rgba(93, 75, 33, 0.403);
+  border-width: 3px;
+  border-radius: 100%;
+  left: calc(var(--game-mode-width) - 26px - 5px);
+  top: 5px;
+  cursor: pointer;
+}
+
+.game-mode-close::before,
+.game-mode-close::after {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 2px;
+  background: #a9925e;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.game-mode-close::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.game-mode-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: auto;
+}
+
+.game-mode-form h1 {
+  font-family: 'Long Cang', cursive;
+  font-size: 2rem;
+}
+
+.game-mode-fieldset {
+  all: unset;
+}
+
+.game-mode-options {
+  display: flex;
+  gap: 1rem;
+}
+
+.roomLevel-options {
+  flex-direction: column;
+  gap: 0rem;
+}
+
+.checkbox-wrapper {
+  display: flex;
+  gap: 5px;
+}
+
+.checkbox-wrapper input[type="radio"] {
+    accent-color: #a9925e;
+}
+
+.game-mode-form button, .game-mode-noauth button {
+  all: unset;
+  align-self: center;
+  padding: 0.2rem 1rem;
+  border: 2px solid #a9925e;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.game-mode-form button:hover, .game-mode-noauth button:hover {
+  background-color: #a9925e;
+  color: white;
+}
+
+.game-mode-form button:disabled {
+  cursor: not-allowed;
+}
+
+.game-mode-noauth {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  margin: auto;
+}
+
+.game-mode-noauth p {
+  font-family: 'Long Cang', cursive;
+  font-size: 2rem;
+  text-align: center;
+  padding: 0rem 3rem;
+}
 
 /* GAME IN PROCESS PANEL*/
 
 .game-panel {
+  --game-panel-width: 345px;
   position: absolute;
-  width: 345px;
+  width: var(--game-panel-width);
   height: clamp(200px, calc(100vh / 3), 300px);
   min-height: 0;
   z-index: 1;
@@ -219,7 +360,7 @@ main {
   position: absolute;
   background: radial-gradient(circle at center, #e1d0ae, #ecd6a2);
   filter: url("/noise.svg#paperNoise");
-  width: 342px;
+  width: calc(var(--game-panel-width) - 3px);
   height: clamp(194px, calc(100vh / 3 - 6px), 294px);
 }
 
@@ -312,7 +453,7 @@ main {
   height: var(--block-height);
   border: groove rgba(93, 75, 33, 0.403);
   border-width: 3px;
-  border-radius: 20px;
+  border-radius: 10px;
 }
 
 .auth-container::before {
@@ -348,8 +489,7 @@ main {
 }
 
 .auth-input label {
-  font-family: 'Long Cang', cursive;
-  font-size: 1.5rem;
+  font-size: 1.2rem;
 }
 
 .auth-input input {
@@ -366,7 +506,7 @@ main {
 }
 
 .auth-input .auth-error-message {
-  font-size: 1.2rem;
+  font-size: 1rem;
   color: #5d491a;
   max-width: 100%;
   /* word-wrap: break-word;
@@ -375,11 +515,10 @@ main {
 
 .auth-form button {
   all: unset;
-  padding: 0.5rem 1rem;
+  padding: 0.2rem 1rem;
   border: 2px solid #a9925e;
   border-radius: 10px;
-  font-family: 'Long Cang', cursive;
-  font-size: 1.5rem;
+  font-size: 1.2rem;
   cursor: pointer;
 }
 
@@ -393,8 +532,7 @@ main {
 }
 
 .auth-form p {
-  font-family: 'Long Cang', cursive;
-  font-size: 1.5rem;
+  font-size: 1.2rem;
 }
 
 .auth-form p a{
@@ -614,10 +752,4 @@ main {
   transform: rotateZ(-45deg);
   align-self: center;
   mix-blend-mode: multiply;
-}
-
-.start-game {
-  cursor: pointer;
-  user-select: auto;
-  font-family: 'Long Cang', cursive;
 }

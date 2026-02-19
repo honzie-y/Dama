@@ -1,15 +1,15 @@
 import { atom, useAtom } from "jotai"
-import { openRuleAtom, startGameAtom } from "../utils/global-state";
+import { initGameAtom, openRuleAtom} from "../utils/global-state";
 import { Link } from "react-router";
 
 
 export default function NavBar() {
 
     const [openRule, setOpenRule] = useAtom(openRuleAtom);
-    const [startGame, setStartGame] = useAtom(startGameAtom);
+    const [initGame, setInitGame] = useAtom(initGameAtom);
     
     return <>
-        <div className="nav-page start-game" onClick={() => setStartGame(true)}>
+        <div className="nav-page start-game" onClick={() => setInitGame(true)}>
             <h2>开始游戏</h2>
         </div>
         <div className="nav-page game-rule" onClick={() => setOpenRule(true)}>
