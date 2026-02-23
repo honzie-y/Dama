@@ -192,7 +192,7 @@ func LogoutUser(db *gorm.DB) gin.HandlerFunc {
 
 		fmt.Println("User ID from Logout request:", userID)
 
-		err = utils.UpdateAllTokens("", "", userID, db)
+		err = utils.ClearAllTokens(userID, db)
 		
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Error logging out"})

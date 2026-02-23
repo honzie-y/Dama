@@ -80,6 +80,23 @@ func UpdateAllTokens(signedToken, signedRefreshToken string, userID uuid.UUID, d
 	return nil
 }
 
+func ClearAllTokens(userID uuid.UUID, db *gorm.DB) error {
+	var ctx, cancel = context.WithTimeout(context.Background(), 100*time.Second)
+	defer cancel()
+
+	result := db.WithContext(ctx).Model(&models.User{}).Where("user_id = ?", userID).Updates(map[string]interface{}{
+		"token": nil,
+		"refresh_token": nil,
+	})
+
+	if result.Error != nil {
+		return result.Error
+	}
+
+	return nil
+}
+
+
 func ValidateToken(tokeString string) (*SignedDetails, error) {
 	claims := &SignedDetails{}
 
