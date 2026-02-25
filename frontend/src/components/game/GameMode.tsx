@@ -5,9 +5,9 @@ import { useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 
 const roomLevelOptions = [
-    { id: "low", value: "low", name: "入门（1文筹码）"},
+    { id: "easy", value: "easy", name: "入门（1文筹码）"},
     { id: "medium", value: "medium", name: "中级（2文筹码）"},
-    { id: "high", value: "high", name: "大师（3文筹码）"}
+    { id: "hard", value: "hard", name: "大师（3文筹码）"}
 ]
 
 const roomSizeOptions = [
