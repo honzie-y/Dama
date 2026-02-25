@@ -1,4 +1,4 @@
-package routes
+package ws
 
 import (
 	"encoding/json"
@@ -15,16 +15,6 @@ type GameHub struct {
 	Register chan *Client
 	Unregister chan *Client
 	mu sync.RWMutex
-}
-
-type WSMessage struct {
-	Type string `json:"type"`
-	Payload json.RawMessage `json:"payload"`
-}
-
-type ErrorMessage struct {
-	Code string `json:"code"`
-	Message string `json:"message"`
 }
 
 func NewGameHub(gameID uuid.UUID) *GameHub {
@@ -84,7 +74,7 @@ func (h *GameHub) Run() {
 }
 
 func (h *GameHub) HandleMessage(client *Client, raw []byte) {
-	var msg WSMessage
+	var msg IncomingMessage
 	if err := json.Unmarshal(raw, &msg); err != nil {
 		h.SendError(client, "INVALID_MESSAGE", "could not parse message")
 		return
@@ -100,7 +90,7 @@ func (h *GameHub) HandleMessage(client *Client, raw []byte) {
 
 func (h *GameHub) BroadcastJSON(msgType string, payload interface{}) {
 	data, _ := json.Marshal(payload)
-	msg, _ := json.Marshal(WSMessage{
+	msg, _ := json.Marshal(GenericUpdateMessage{
 		Type: msgType,
 		Payload: data,
 	})
@@ -110,7 +100,7 @@ func (h *GameHub) BroadcastJSON(msgType string, payload interface{}) {
 
 func (h *GameHub) SendToClient(client *Client, msgType string, payload interface{}) {
 	data, _ := json.Marshal(payload)
-	msg, _ := json.Marshal(WSMessage{
+	msg, _ := json.Marshal(GenericUpdateMessage{
 		Type: msgType,
 		Payload: data,
 	})

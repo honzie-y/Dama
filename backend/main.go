@@ -10,7 +10,7 @@ import (
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 	"github.com/honzie-y/horse-coin/backend/database"
-	routes "github.com/honzie-y/horse-coin/backend/routes/http"
+	routes "github.com/honzie-y/horse-coin/backend/transport/routes"
 	"github.com/joho/godotenv"
 	"gorm.io/gorm"
 )

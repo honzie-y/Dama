@@ -1,167 +1,53 @@
 package models
 
-type Cell struct {
-	Name string
-	Type string
-	Position [3]float32
+import (
+	"time"
+
+	"github.com/google/uuid"
+)
+
+// Game Records for persistent storage in database
+type Game struct {
+	GameID uuid.UUID `json:"game_id" gorm:"column:game_id;type:uuid;not null;primaryKey;unique;default:gen_random_uuid()"`
+	GameLevel string `json:"game_level" gorm:"column:game_level;not null"`
+	GameSize int `json:"game_size" gorm:"column:game_size;not null"`
+	Bot bool `json:"bot" gorm:"column:bot;not null"`
+	Status string `json:"status" gorm:"column:status;not null"`
+	Winner uuid.UUID `json:"winner" gorm:"column:winner"`
+	CreatedAt time.Time `json:"created_at" gorm:"column:created_at;not null"`
+	EndAt time.Time `json:"end_at" gorm:"column:end_at"`
 }
 
-type DiceInfo struct {
-	Name string
-	Type string
+type GamePlayer struct {
+	GameID uuid.UUID `json:"game_id" gorm:"column:game_id;not null"`
+	PlayerID uuid.UUID `json:"player_id" gorm:"column:player_id;not null"`
+	Coins int `json:"coins" gorm:"column:coins;not null"`
 }
 
-
-
-var Board = [91]Cell{
-	{Name: "赤岸驛", Type: "起点", Position: [3]float32{-0.63, 0.0, -0.63}},
-	{Name: "駘駑", Type: "格", Position: [3]float32{-0.63, 0.0, -0.09}},
-	{Name: "叚欵", Type: "格", Position: [3]float32{-0.63, 0.0, 0.09}},
-	{Name: "丁果", Type: "格", Position: [3]float32{-0.63, 0.0, 0.27}},
-	{Name: "駕泛", Type: "格", Position: [3]float32{-0.63, 0.0, 0.45}},
-	{Name: "除駒", Type: "格", Position: [3]float32{-0.63, 0.0, 0.63}},
-	{Name: "牝騋", Type: "格", Position: [3]float32{-0.63, 0.0, 0.81}},
-	{Name: "白赭", Type: "格", Position: [3]float32{-0.63, 0.0, 0.99}},
-	{Name: "鉄駟", Type: "格", Position: [3]float32{-0.81, 0.0, 0.99}},
-	{Name: "隴西監", Type: "窝", Position: [3]float32{-0.99, 0.0, 0.9}},
-	{Name: "鐵騅", Type: "格", Position: [3]float32{-0.99, 0.0, 0.63}},
-	{Name: "鐵駿", Type: "格", Position: [3]float32{-0.99, 0.0, 0.45}},
-	{Name: "花驄", Type: "格", Position: [3]float32{-0.99, 0.0, 0.27}},
-	{Name: "玉驄", Type: "格", Position: [3]float32{-0.99, 0.0, 0.09}},
-	{Name: "金埒", Type: "格", Position: [3]float32{-0.99, 0.0, -0.09}},
-	{Name: "玉花", Type: "格", Position: [3]float32{-0.99, 0.0, -0.27}},
-	{Name: "千里", Type: "格", Position: [3]float32{-0.99, 0.0, -0.45}},
-	{Name: "九逸", Type: "格", Position: [3]float32{-1.17, 0.0, -0.45}},
-	{Name: "玉門関", Type: "窝", Position: [3]float32{-1.35, 0.0, -0.36}},
-	{Name: "騰黃", Type: "格", Position: [3]float32{-1.35, 0.0, -0.09}},
-	{Name: "古黃", Type: "格", Position: [3]float32{-1.35, 0.0, 0.09}},
-	{Name: "翠黃", Type: "格", Position: [3]float32{-1.35, 0.0, 0.27}},
-	{Name: "紫黃", Type: "格", Position: [3]float32{-1.35, 0.0, 0.45}},
-	{Name: "中黃", Type: "格", Position: [3]float32{-1.35, 0.0, 0.63}},
-	{Name: "飛黃", Type: "格", Position: [3]float32{-1.35, 0.0, 0.81}},
-	{Name: "綠驄", Type: "格", Position: [3]float32{-1.35, 0.0, 0.99}},
-	{Name: "綠駬", Type: "格", Position: [3]float32{-1.53, 0.0, 0.99}},
-	{Name: "汧陽監", Type: "窝", Position: [3]float32{-1.71, 0.0, 0.9}},
-	{Name: "銅雀", Type: "格", Position: [3]float32{-1.71, 0.0, 0.63}},
-	{Name: "紫燕", Type: "格", Position: [3]float32{-1.71, 0.0, 0.45}},
-	{Name: "赤兔", Type: "格", Position: [3]float32{-1.71, 0.0, 0.27}},
-	{Name: "白兔", Type: "格", Position: [3]float32{-1.71, 0.0, 0.09}},
-	{Name: "赤驥", Type: "格", Position: [3]float32{-1.71, 0.0, -0.09}},
-	{Name: "青龍", Type: "格", Position: [3]float32{-1.71, 0.0, -0.27}},
-	{Name: "景鳬", Type: "格", Position: [3]float32{-1.71, 0.0, -0.45}},
-	{Name: "祥鳯", Type: "格", Position: [3]float32{-1.71, 0.0, -0.63}},
-	{Name: "沙苑監", Type: "窝", Position: [3]float32{-1.71, 0.0, -0.9}},
-	{Name: "照夜", Type: "格", Position: [3]float32{-1.53, 0.0, -0.99}},
-	{Name: "曵綵", Type: "格", Position: [3]float32{-1.35, 0.0, -0.99}},
-	{Name: "流珠", Type: "格", Position: [3]float32{-1.17, 0.0, -0.99}},
-	{Name: "噴玉", Type: "格", Position: [3]float32{-0.99, 0.0, -0.99}},
-	{Name: "嚙脥", Type: "格", Position: [3]float32{-0.81, 0.0, -0.99}},
-	{Name: "挾翼", Type: "格", Position: [3]float32{-0.63, 0.0, -0.99}},
-	{Name: "飛翮", Type: "格", Position: [3]float32{-0.45, 0.0, -0.99}},
-	{Name: "翔羽", Type: "格", Position: [3]float32{-0.27, 0.0, -0.99}},
-	{Name: "函谷關", Type: "窝", Position: [3]float32{0.0, 0.0, -0.99}},
-	{Name: "躡景", Type: "格", Position: [3]float32{0.27, 0.0, -0.99}},
-	{Name: "騰輝", Type: "格", Position: [3]float32{0.45, 0.0, -0.99}},
-	{Name: "超光", Type: "格", Position: [3]float32{0.63, 0.0, -0.99}},
-	{Name: "越影", Type: "格", Position: [3]float32{0.81, 0.0, -0.99}},
-	{Name: "絕足", Type: "格", Position: [3]float32{0.99, 0.0, -0.99}},
-	{Name: "絕羣", Type: "格", Position: [3]float32{1.17, 0.0, -0.99}},
-	{Name: "絕塵", Type: "格", Position: [3]float32{1.35, 0.0, -0.99}},
-	{Name: "絕地", Type: "格", Position: [3]float32{1.53, 0.0, -0.99}},
-	{Name: "太僕寺", Type: "窝", Position: [3]float32{1.71, 0.0, -0.9}},
-	{Name: "騰霧", Type: "格", Position: [3]float32{1.71, 0.0, -0.63}},
-	{Name: "浮雲", Type: "格", Position: [3]float32{1.71, 0.0, -0.45}},
-	{Name: "逐電", Type: "格", Position: [3]float32{1.71, 0.0, -0.27}},
-	{Name: "飛電", Type: "格", Position: [3]float32{1.71, 0.0, -0.09}},
-	{Name: "追風", Type: "格", Position: [3]float32{1.71, 0.0, 0.09}},
-	{Name: "奔霄", Type: "格", Position: [3]float32{1.71, 0.0, 0.27}},
-	{Name: "逐日", Type: "格", Position: [3]float32{1.71, 0.0, 0.45}},
-	{Name: "奔電", Type: "格", Position: [3]float32{1.71, 0.0, 0.63}},
-	{Name: "天駟監", Type: "窝", Position: [3]float32{1.71, 0.0, 0.9}},
-	{Name: "強腹", Type: "格", Position: [3]float32{1.53, 0.0, 0.99}},
-	{Name: "照脊", Type: "格", Position: [3]float32{1.35, 0.0, 0.99}},
-	{Name: "方口", Type: "格", Position: [3]float32{1.35, 0.0, 0.81}},
-	{Name: "的躍", Type: "格", Position: [3]float32{1.35, 0.0, 0.63}},
-	{Name: "蒲稍", Type: "格", Position: [3]float32{1.35, 0.0, 0.45}},
-	{Name: "逸驥", Type: "格", Position: [3]float32{1.35, 0.0, 0.27}},
-	{Name: "騰駒", Type: "格", Position: [3]float32{1.35, 0.0, 0.09}},
-	{Name: "驥子", Type: "格", Position: [3]float32{1.35, 0.0, -0.09}},
-	{Name: "騏驥院", Type: "窝", Position: [3]float32{1.35, 0.0, -0.36}},
-	{Name: "騏騮", Type: "格", Position: [3]float32{1.17, 0.0, -0.45}},
-	{Name: "驪䮍", Type: "格", Position: [3]float32{0.99, 0.0, -0.45}},
-	{Name: "駢馵", Type: "格", Position: [3]float32{0.99, 0.0, -0.27}},
-	{Name: "驌驦", Type: "格", Position: [3]float32{0.99, 0.0, -0.09}},
-	{Name: "驊騮", Type: "格", Position: [3]float32{0.99, 0.0, 0.09}},
-	{Name: "龍驎", Type: "格", Position: [3]float32{0.99, 0.0, 0.27}},
-	{Name: "腰䮍", Type: "格", Position: [3]float32{0.99, 0.0, 0.45}},
-	{Name: "騏驥", Type: "格", Position: [3]float32{0.99, 0.0, 0.63}},
-	{Name: "飛龍院", Type: "窝", Position: [3]float32{0.99, 0.0, 0.9}},
-	{Name: "河房", Type: "格", Position: [3]float32{0.81, 0.0, 0.99}},
-	{Name: "龍天", Type: "格", Position: [3]float32{0.63, 0.0, 0.99}},
-	{Name: "夾", Type: "夾", Position: [3]float32{0.63, 0.0, 0.81}},
-	{Name: "夾", Type: "夾", Position: [3]float32{0.63, 0.0, 0.63}},
-	{Name: "夾", Type: "夾", Position: [3]float32{0.63, 0.0, 0.45}},
-	{Name: "夾", Type: "夾", Position: [3]float32{0.63, 0.0, 0.27}},
-	{Name: "夾", Type: "夾", Position: [3]float32{0.63, 0.0, 0.09}},
-	{Name: "塹", Type: "塹", Position: [3]float32{0.63, 0.0, -0.09}},
-	{Name: "尚乘局", Type: "终点", Position: [3]float32{0.63, 0.0, -0.63}},
+// Game Sessions for real time
+type GameState struct {
+	GameID uuid.UUID `json:"game_id"`
+	GameLevel string `json:"game_level"`
+	GameSize int `json:"game_size"`
+	Bot bool `json:"bot"`
+	Players []PlayerState `json:"players"`
+	CurrentTurn uuid.UUID `json:"current_turn"`
+	Status string `json:"status"`
+	Round int `json:"round"`
+	UpdatedAt time.Time `json:"updated_at"`
 }
 
-var Dices = map[[3]int]DiceInfo{
-	 {6, 6, 6}: { Name: "碧油", Type: "赏采"},
-     {5, 5, 5}: { Name: "桃花重五", Type: "赏采"},
-     {4, 4, 4}: { Name: "堂印", Type: "赏采"},
-     {3, 3, 3}: { Name: "雁行儿", Type: "赏采"},
-     {2, 2, 2}: { Name: "拍板儿", Type: "赏采"},
-     {1, 1, 1}: { Name: "满盆星", Type: "赏采"},
-     {5, 6, 6}: { Name: "黑十七", Type: "赏采"},
-     {4, 5, 6}: { Name: "马军", Type: "赏采"},
-     {2, 3, 6}: { Name: "靴楦", Type: "赏采"},
-     {1, 4, 5}: { Name: "银十", Type: "赏采"},
-     {1, 3, 6}: { Name: "撮十", Type: "赏采"},
-     {1, 2, 3}: { Name: "小浮图", Type: "罚采"},
-     {1, 1, 2}: { Name: "小娘子", Type: "罚采"},
-     {4, 6, 6}: { Name: "赤牛", Type: "散采"},
-     {5, 5, 6}: { Name: "黑牛", Type: "散采"},
-     {3, 6, 6}: { Name: "驴嘴", Type: "散采"},
-     {3, 5, 6}: { Name: "角搜", Type: "散采"},
-     {4, 4, 6}: { Name: "大开门", Type: "散采"},
-     {4, 5, 5}: { Name: "正台", Type: "散采"},
-     {2, 6, 6}: { Name: "筚篥", Type: "散采"},
-     {2, 5, 6}: { Name: "暮宿", Type: "散采"},
-     {1, 6, 6}: { Name: "大枪", Type: "散采"},
-     {3, 5, 5}: { Name: "皂鹤", Type: "散采"},
-     {3, 4, 6}: { Name: "野鸡顶", Type: "散采"},
-     {4, 4, 5}: { Name: "八五", Type: "散采"},
-     {3, 4, 5}: { Name: "花羔", Type: "散采"},
-     {2, 5, 5}: { Name: "丫角儿", Type: "散采"},
-     {3, 3, 6}: { Name: "条巾", Type: "散采"},
-     {2, 4, 6}: { Name: "赤十二", Type: "散采"},
-     {1, 5, 6}: { Name: "腰曲缕", Type: "散采"},
-     {3, 3, 5}: { Name: "䬣儿", Type: "散采"},
-     {3, 4, 4}: { Name: "红鹤", Type: "散采"},
-     {2, 4, 5}: { Name: "九二", Type: "散采"},
-     {1, 5, 5}: { Name: "小枪", Type: "散采"},
-     {1, 4, 6}: { Name: "急火钻", Type: "散采"},
-     {2, 3, 5}: { Name: "胡十", Type: "散采"},
-     {3, 3, 4}: { Name: "蛾眉", Type: "散采"},
-     {2, 2, 6}: { Name: "夹十", Type: "散采"},
-     {2, 4, 4}: { Name: "平头", Type: "散采"},
-     {1, 3, 5}: { Name: "撮九", Type: "散采"},
-     {1, 2, 6}: { Name: "拐九", Type: "散采"},
-     {2, 3, 4}: { Name: "妹九", Type: "散采"},
-     {2, 2, 5}: { Name: "夹九", Type: "散采"},
-     {1, 4, 4}: { Name: "丁九", Type: "散采"},
-     {2, 3, 3}: { Name: "雁八", Type: "散采"},
-     {1, 3, 4}: { Name: "撮八", Type: "散采"},
-     {1, 2, 5}: { Name: "拐八", Type: "散采"},
-     {1, 1, 6}: { Name: "大肚", Type: "散采"},
-     {2, 2, 4}: { Name: "夹八", Type: "散采"},
-     {1, 1, 5}: { Name: "白七", Type: "散采"},
-     {1, 3, 3}: { Name: "川七", Type: "散采"},
-     {2, 2, 3}: { Name: "夹七", Type: "散采"},
-     {1, 2, 4}: { Name: "拐七", Type: "散采"},
-     {1, 1, 4}: { Name: "火筒儿", Type: "散采"},
-     {1, 2, 2}: { Name: "小嘴", Type: "散采"},
-     {1, 1, 3}: { Name: "葫芦头", Type: "散采"},
+type PlayerState struct {
+	PlayerID uuid.UUID `json:"player_id"`
+	Username string `json:"username"`
+	HorsePieces [20]HorseState `json:"horse_pieces"`
+	Coins int `json:"coins"`
+	Dice [3]int `json:"dice"`
+	Connected bool `json:"connected"`
 }
+
+type HorseState struct {
+	Position [3]int `json:"position"`
+	OnBoard bool `json:"on_board"`
+}
+
