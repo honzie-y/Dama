@@ -31,7 +31,7 @@ type GameState struct {
 	GameSize int `json:"game_size"`
 	Bot bool `json:"bot"`
 	Players []PlayerState `json:"players"`
-	CurrentTurn uuid.UUID `json:"current_turn"`
+	CurrTurn uuid.UUID `json:"curr_turn"`
 	Status string `json:"status"`
 	Round int `json:"round"`
 	UpdatedAt time.Time `json:"updated_at"`
@@ -42,7 +42,9 @@ type PlayerState struct {
 	Username string `json:"username"`
 	HorsePieces [20]HorseState `json:"horse_pieces"`
 	Coins int `json:"coins"`
-	Dice [3]int `json:"dice"`
+	CurrDice [3]int `json:"curr_dice"`
+	TrueDice [3]int `json:"true_dice"`
+	SideDice [][3]int `json:"side_dice"`
 	Connected bool `json:"connected"`
 }
 

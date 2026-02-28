@@ -1,8 +1,10 @@
 package middleware
 
-import ws "github.com/honzie-y/horse-coin/backend/transport/websocket"
+import (
+	"github.com/honzie-y/horse-coin/backend/models"
+)
 
-type WSMiddleware func(message *ws.IncomingMessage, next func() error) error
+type WSMiddleware func(message *models.IncomingMessage, next func() error) error
 
 type WSMiddlewareChain struct {
 	middlewares []WSMiddleware
@@ -13,7 +15,7 @@ func NewWSMiddleWareChain(middlewares ...WSMiddleware) *WSMiddlewareChain {
 }
 
 
-func (c *WSMiddlewareChain) Execute(message *ws.IncomingMessage, finalHandler func(*ws.IncomingMessage) error) error {
+func (c *WSMiddlewareChain) Execute(message *models.IncomingMessage, finalHandler func(*models.IncomingMessage) error) error {
 	var buildChain func(index int) func() error
 
 	buildChain = func(index int) func() error {

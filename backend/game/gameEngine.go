@@ -7,24 +7,29 @@ import (
 	"github.com/google/uuid"
 	"github.com/honzie-y/horse-coin/backend/middleware"
 	"github.com/honzie-y/horse-coin/backend/models"
-	ws "github.com/honzie-y/horse-coin/backend/transport/websocket"
 )
 
 type GameStateStore interface {
 	// TO DO: change based on redis Hset
 	GetState(ctx context.Context, gameID uuid.UUID) (*models.GameState, error)
-	SaveState(gameID uuid.UUID, state string) error
-	DeleteState(gameID uuid.UUID) error
+	SaveState(ctx context.Context, gameID uuid.UUID, state string) error
+	DeleteState(ctx context.Context, gameID uuid.UUID) error
 }
 
 type ActionHandler interface {
-	Handle(message *ws.IncomingMessage) (*ws.GenericUpdateMessage, error)
+	Handle(message *models.IncomingMessage, store GameStateStore) (*models.GenericUpdateMessage, error)
 }
 
+// concurrency issue?
 type GameEngine struct {
 	chain *middleware.WSMiddlewareChain
 	store GameStateStore
 	handlers map[string]ActionHandler
+}
+
+type GameType struct {
+	GameSize int
+	GameLevel string
 }
 
 func NewGameEngine(chain *middleware.WSMiddlewareChain, store GameStateStore) *GameEngine {
@@ -63,11 +68,15 @@ func (e *GameEngine) CreateGame(ctx context.Context, gameID uuid.UUID, gameType 
 		GameSize: gameType.GameSize,
 		Bot: bot,
 		Players: players,
-		CurrentTurn: playerID,
+		CurrTurn: playerID,
 		Status: "waiting",
 		Round: 0,
 		UpdatedAt: time.Now(),
 	}, nil
+}
+
+func (e *GameEngine) HandleAction(message *models.IncomingMessage) (*models.GenericUpdateMessage, error) {
+	return nil, nil
 }
 
 

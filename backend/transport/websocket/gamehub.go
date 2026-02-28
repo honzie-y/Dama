@@ -6,6 +6,8 @@ import (
 	"sync"
 
 	"github.com/google/uuid"
+	"github.com/honzie-y/horse-coin/backend/game"
+	"github.com/honzie-y/horse-coin/backend/models"
 )
 
 type GameHub struct {
@@ -14,6 +16,7 @@ type GameHub struct {
 	Broadcast chan []byte
 	Register chan *Client
 	Unregister chan *Client
+	engine *game.GameEngine
 	mu sync.RWMutex
 }
 
@@ -74,7 +77,7 @@ func (h *GameHub) Run() {
 }
 
 func (h *GameHub) HandleMessage(client *Client, raw []byte) {
-	var msg IncomingMessage
+	var msg models.IncomingMessage
 	if err := json.Unmarshal(raw, &msg); err != nil {
 		h.SendError(client, "INVALID_MESSAGE", "could not parse message")
 		return
@@ -90,7 +93,7 @@ func (h *GameHub) HandleMessage(client *Client, raw []byte) {
 
 func (h *GameHub) BroadcastJSON(msgType string, payload interface{}) {
 	data, _ := json.Marshal(payload)
-	msg, _ := json.Marshal(GenericUpdateMessage{
+	msg, _ := json.Marshal(models.GenericUpdateMessage{
 		Type: msgType,
 		Payload: data,
 	})
@@ -100,7 +103,7 @@ func (h *GameHub) BroadcastJSON(msgType string, payload interface{}) {
 
 func (h *GameHub) SendToClient(client *Client, msgType string, payload interface{}) {
 	data, _ := json.Marshal(payload)
-	msg, _ := json.Marshal(GenericUpdateMessage{
+	msg, _ := json.Marshal(models.GenericUpdateMessage{
 		Type: msgType,
 		Payload: data,
 	})
@@ -112,7 +115,7 @@ func (h *GameHub) SendToClient(client *Client, msgType string, payload interface
 }
 
 func (h *GameHub) SendError(client *Client, code, message string) {
-	h.SendToClient(client, "ERROR", ErrorMessage{
+	h.SendToClient(client, "ERROR", models.ErrorMessage{
 		Code: code,
 		Message: message,
 	})
