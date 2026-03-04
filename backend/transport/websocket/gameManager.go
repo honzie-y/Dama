@@ -1,0 +1,82 @@
+package ws
+
+import (
+	"context"
+	"encoding/json"
+	"log"
+	"sync"
+
+	"github.com/google/uuid"
+	"github.com/honzie-y/horse-coin/backend/models"
+	"github.com/redis/go-redis/v9"
+)
+
+type JoinPlayer struct {
+	PlayerID uuid.UUID `json:"player_id"`
+	Username string `json:"username"`
+	GameSize int `json:"game_size"`
+	Coins int `json:"coins"`
+}
+
+type GameManager struct {
+	store *redis.Client
+	gameLevels []string
+
+	clientMu sync.RWMutex
+	unassignedClients map[uuid.UUID]*Client
+	
+	hubMu sync.Mutex
+	hubs map[uuid.UUID]*GameHub
+}
+
+
+func NewGameManager(redis *redis.Client) *GameManager {
+	return &GameManager{
+		store: redis,
+		gameLevels: []string{"easy", "medium", "hard"},
+		unassignedClients: make(map[uuid.UUID]*Client),
+		hubs: make(map[uuid.UUID]*GameHub),
+	}
+}
+
+
+func (gm *GameManager) Start(ctx context.Context) {
+	for _, level := range gm.gameLevels {
+		go func(l string) {
+			for {
+				allPlayers, _ := gm.getAllJoinPlayersOfLevel(ctx, l)
+				playersBySize := groupBySize(allPlayers)
+				for size, players := range playersBySize {
+					matches := findMatches(players, l, size)
+					for _, match := range matches {
+						err := gm.saveNewMatch(ctx, match)
+						if err != nil {
+							log.Printf("Error in saving match %s", match.GameID.String())
+							for _, player := range match.Players {
+								gm.sendError(player.PlayerID, 1011, "Failed to make a match")
+							}
+						} else {
+							newHub := gm.createNewHub(match.GameID)
+							
+						}
+					}
+				}
+			}
+		}(level)
+	}
+}
+
+func (gm *GameManager) sendError(playerID uuid.UUID, code int, errMessage string) {
+	message := models.ErrorMessage{
+		Code: code,
+		Message: errMessage,
+	}
+	messageJSON, _ := json.Marshal(message)
+	gm.clientMu.RLock()
+	c, ok := gm.unassignedClients[playerID]
+	gm.clientMu.RUnlock()
+
+	if ok {
+		c.Send <- messageJSON
+	}
+}

@@ -4,6 +4,7 @@ import (
 	"log"
 	"time"
 
+	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 	"github.com/gorilla/websocket"
 )
@@ -78,4 +79,8 @@ func (c *Client) writePump() {
 			}
 		}
 	}
+}
+
+func serveWs(c *gin.Context) {
+
 }

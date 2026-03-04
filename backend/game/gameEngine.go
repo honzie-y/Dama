@@ -2,7 +2,6 @@ package game
 
 import (
 	"context"
-	"time"
 
 	"github.com/google/uuid"
 	"github.com/honzie-y/horse-coin/backend/middleware"
@@ -51,29 +50,6 @@ func (e *GameEngine) SaveGameState(ctx context.Context, state *models.GameState)
 	return nil
 }
 
-func (e *GameEngine) CreateGame(ctx context.Context, gameID uuid.UUID, gameType GameType, playerID uuid.UUID, bot bool) (*models.GameState, error) {
-	
-	// TO DO
-	players := make([]models.PlayerState, 0)
-
-	firstPlayer := models.PlayerState{
-
-	}
-
-	players = append(players, firstPlayer)
-
-	return &models.GameState{
-		GameID: gameID,
-		GameLevel: gameType.GameLevel,
-		GameSize: gameType.GameSize,
-		Bot: bot,
-		Players: players,
-		CurrTurn: playerID,
-		Status: "waiting",
-		Round: 0,
-		UpdatedAt: time.Now(),
-	}, nil
-}
 
 func (e *GameEngine) HandleAction(message *models.IncomingMessage) (*models.GenericUpdateMessage, error) {
 	return nil, nil

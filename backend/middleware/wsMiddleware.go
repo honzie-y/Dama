@@ -1,8 +1,6 @@
 package middleware
 
-import (
-	"github.com/honzie-y/horse-coin/backend/models"
-)
+import "github.com/honzie-y/horse-coin/backend/models"
 
 type WSMiddleware func(message *models.IncomingMessage, next func() error) error
 

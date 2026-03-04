@@ -15,7 +15,6 @@ type Game struct {
 	Status string `json:"status" gorm:"column:status;not null"`
 	Winner uuid.UUID `json:"winner" gorm:"column:winner"`
 	CreatedAt time.Time `json:"created_at" gorm:"column:created_at;not null"`
-	EndAt time.Time `json:"end_at" gorm:"column:end_at"`
 }
 
 type GamePlayer struct {
@@ -45,6 +44,7 @@ type PlayerState struct {
 	CurrDice [3]int `json:"curr_dice"`
 	TrueDice [3]int `json:"true_dice"`
 	SideDice [][3]int `json:"side_dice"`
+	TrueDicePunish int `json:"true_dice_punish"`
 	Connected bool `json:"connected"`
 }
 

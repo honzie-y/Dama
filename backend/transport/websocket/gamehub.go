@@ -11,7 +11,7 @@ import (
 )
 
 type GameHub struct {
-	ID uuid.UUID
+	gameID uuid.UUID
 	Clients map[uuid.UUID]*Client
 	Broadcast chan []byte
 	Register chan *Client
@@ -22,7 +22,7 @@ type GameHub struct {
 
 func NewGameHub(gameID uuid.UUID) *GameHub {
 	return &GameHub{
-		ID: gameID,
+		gameID: gameID,
 		Clients: make(map[uuid.UUID]*Client),
 		Broadcast: make(chan []byte, 256),
 		Register: make(chan *Client),
@@ -46,7 +46,7 @@ func (h *GameHub) Run() {
 			h.mu.Lock()
 			h.Clients[client.ID] = client
 			h.mu.Unlock()
-			log.Printf("player %s joined game %s", client.ID, h.ID)
+			log.Printf("player %s joined game %s", client.ID, h.gameID)
 
 			h.BroadcastJSON("PLAYER_JOINED", map[string]string{"player_id": client.ID.String()})
 		
@@ -57,7 +57,7 @@ func (h *GameHub) Run() {
 				close(client.Send)
 			}
 			h.mu.Unlock()
-			log.Printf("player %s left game %s", client.ID, h.ID)
+			log.Printf("player %s left game %s", client.ID, h.gameID)
 
 			h.BroadcastJSON("PLAYER_LEFT", map[string]string{"player_id": client.ID.String()})
 		
@@ -79,14 +79,11 @@ func (h *GameHub) Run() {
 func (h *GameHub) HandleMessage(client *Client, raw []byte) {
 	var msg models.IncomingMessage
 	if err := json.Unmarshal(raw, &msg); err != nil {
-		h.SendError(client, "INVALID_MESSAGE", "could not parse message")
+		h.SendError(client, 1007, "could not parse message")
 		return
 	}
 
-	// TO DO: Design all the action types and finish this
-	switch msg.Type {
-
-	}
+	
 }
 
 
@@ -114,7 +111,7 @@ func (h *GameHub) SendToClient(client *Client, msgType string, payload interface
 	}
 }
 
-func (h *GameHub) SendError(client *Client, code, message string) {
+func (h *GameHub) SendError(client *Client, code int, message string) {
 	h.SendToClient(client, "ERROR", models.ErrorMessage{
 		Code: code,
 		Message: message,
