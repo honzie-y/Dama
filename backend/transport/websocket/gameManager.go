@@ -57,8 +57,11 @@ func (gm *GameManager) Start(ctx context.Context) {
 							}
 						} else {
 							newHub := gm.createNewHub(match.GameID)
-							
+							clients := gm.getUnassignedClientsFromNewMatch(match.Players)
+							gm.registerClientsToHub(clients, newHub)
 						}
+						gm.batchRemoveAssignedClients(match.Players)
+						
 					}
 				}
 			}
