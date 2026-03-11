@@ -5,8 +5,17 @@ import (
 	"encoding/json"
 	"time"
 
+	"github.com/google/uuid"
+	"github.com/honzie-y/horse-coin/backend/models"
 	"github.com/redis/go-redis/v9"
 )
+
+type JoinPlayer struct {
+	PlayerID uuid.UUID `json:"player_id"`
+	Username string `json:"username"`
+	GameSize int `json:"game_size"`
+	Coins int `json:"coins"`
+}
 
 func (gm *GameManager) Join(ctx context.Context, p JoinPlayer, level string) error {
 	data, _ := json.Marshal(p)
@@ -39,11 +48,18 @@ func (gm *GameManager) getAllJoinPlayersOfLevel(ctx context.Context, level strin
 }
 
 
-// change the size for players if enough time has passed
 
+func (gm *GameManager) removeJoinPlayers(ctx context.Context, level string, size int,players []models.PlayerState) (bool, error) {
+	joinPlayers := make([]JoinPlayer, 0, len(players))
+	for _, p := range players {
+		joinPlayers = append(joinPlayers, JoinPlayer{
+			PlayerID: p.PlayerID,
+			Username: p.Username,
+			GameSize: size,
+			Coins: p.Coins,
+		})
+	}
 
-
-func (gm *GameManager) removeJoinPlayers(ctx context.Context, level string, players []JoinPlayer) (bool, error) {
 	script := redis.NewScript(`
 		for i, member in ipairs(ARGV) do
 			local removed = redis.call('ZREM', KEYS[1], member)
@@ -54,8 +70,8 @@ func (gm *GameManager) removeJoinPlayers(ctx context.Context, level string, play
 		return 1
 	`)
 
-	args := make([]interface{}, len(players))
-	for i, p := range players {
+	args := make([]interface{}, len(joinPlayers))
+	for i, p := range joinPlayers {
 		data, _ := json.Marshal(p)
 		args[i] = string(data)
 	}

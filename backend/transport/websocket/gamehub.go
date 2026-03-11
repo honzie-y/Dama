@@ -16,6 +16,7 @@ type GameHub struct {
 	Broadcast chan []byte
 	Register chan *Client
 	Unregister chan *Client
+	stop chan struct{}
 	engine *game.GameEngine
 	mu sync.RWMutex
 }
@@ -34,7 +35,7 @@ func (h *GameHub) Run() {
 	defer func() {
 		h.mu.Lock()
 		for _, client := range h.Clients {
-			close(client.Send)
+			close(client.send)
 		}
 		h.Clients = nil
 		h.mu.Unlock()
@@ -42,32 +43,35 @@ func (h *GameHub) Run() {
 
 	for {
 		select {
+		case <- h.stop:
+			log.Printf("game hub %s shut down...\n", h.gameID)
+			return
 		case client := <- h.Register:
 			h.mu.Lock()
-			h.Clients[client.ID] = client
+			h.Clients[client.id] = client
 			h.mu.Unlock()
-			log.Printf("player %s joined game %s", client.ID, h.gameID)
+			log.Printf("player %s joined game %s", client.id, h.gameID)
 
-			h.BroadcastJSON("PLAYER_JOINED", map[string]string{"player_id": client.ID.String()})
+			h.BroadcastJSON("PLAYER_JOINED", map[string]string{"player_id": client.id.String()})
 		
 		case client := <- h.Unregister:
 			h.mu.Lock()
-			if _, ok := h.Clients[client.ID]; ok {
-				delete(h.Clients, client.ID)
-				close(client.Send)
+			if _, ok := h.Clients[client.id]; ok {
+				delete(h.Clients, client.id)
+				close(client.send)
 			}
 			h.mu.Unlock()
-			log.Printf("player %s left game %s", client.ID, h.gameID)
+			log.Printf("player %s left game %s", client.id, h.gameID)
 
-			h.BroadcastJSON("PLAYER_LEFT", map[string]string{"player_id": client.ID.String()})
+			h.BroadcastJSON("PLAYER_LEFT", map[string]string{"player_id": client.id.String()})
 		
 		case message := <- h.Broadcast:
 			h.mu.RLock()
 			for id, client := range h.Clients {
 				select {
-				case client.Send <- message:
+				case client.send <- message:
 				default:
-					close(client.Send)
+					close(client.send)
 					delete(h.Clients, id)
 				}
 			}
@@ -86,8 +90,6 @@ func (h *GameHub) HandleMessage(client *Client, raw []byte) {
 	
 }
 
-
-
 func (h *GameHub) BroadcastJSON(msgType string, payload interface{}) {
 	data, _ := json.Marshal(payload)
 	msg, _ := json.Marshal(models.GenericUpdateMessage{
@@ -105,7 +107,7 @@ func (h *GameHub) SendToClient(client *Client, msgType string, payload interface
 		Payload: data,
 	})
 	select {
-	case client.Send <- msg:
+	case client.send <- msg:
 	default:
 		// buffer full
 	}
@@ -116,4 +118,12 @@ func (h *GameHub) SendError(client *Client, code int, message string) {
 		Code: code,
 		Message: message,
 	})
+}
+
+// TO DO: Need a function on game end probably
+func (h *GameHub) Shutdown() {
+	for _, client := range h.Clients {
+		client.close()
+	}
+	close(h.stop)
 }

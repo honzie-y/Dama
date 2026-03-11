@@ -34,7 +34,7 @@ func (gm *GameManager) removeUnassignedClient(playerID uuid.UUID) {
 	delete(gm.unassignedClients, playerID)
 }
 
-func (gm *GameManager) batchRemoveAssignedClients(players []models.PlayerState) {
+func (gm *GameManager) batchRemoveClients(players []models.PlayerState) {
 	gm.clientMu.Lock()
 	defer gm.clientMu.Unlock()
 	for _, player := range players {
@@ -44,7 +44,7 @@ func (gm *GameManager) batchRemoveAssignedClients(players []models.PlayerState) 
 
 func (gm *GameManager) registerClientsToHub(clients []*Client, hub *GameHub) {
 	for _, client := range clients {
-		client.Hub = hub
+		client.hub = hub
 		hub.Register <- client
 	}
 }

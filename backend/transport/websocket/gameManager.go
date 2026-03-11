@@ -11,13 +11,6 @@ import (
 	"github.com/redis/go-redis/v9"
 )
 
-type JoinPlayer struct {
-	PlayerID uuid.UUID `json:"player_id"`
-	Username string `json:"username"`
-	GameSize int `json:"game_size"`
-	Coins int `json:"coins"`
-}
-
 type GameManager struct {
 	store *redis.Client
 	gameLevels []string
@@ -49,9 +42,14 @@ func (gm *GameManager) Start(ctx context.Context) {
 				for size, players := range playersBySize {
 					matches := findMatches(players, l, size)
 					for _, match := range matches {
-						err := gm.saveNewMatch(ctx, match)
+						success, err := gm.removeJoinPlayers(ctx, level, size, match.Players)
+						if err != nil || success {
+							log.Printf("Error in removing assigned players in match %s", match.GameID)
+							continue
+						} 
+						err = gm.saveNewMatch(ctx, match)
 						if err != nil {
-							log.Printf("Error in saving match %s", match.GameID.String())
+							log.Printf("Error in saving the new match %s", match.GameID)
 							for _, player := range match.Players {
 								gm.sendError(player.PlayerID, 1011, "Failed to make a match")
 							}
@@ -60,8 +58,7 @@ func (gm *GameManager) Start(ctx context.Context) {
 							clients := gm.getUnassignedClientsFromNewMatch(match.Players)
 							gm.registerClientsToHub(clients, newHub)
 						}
-						gm.batchRemoveAssignedClients(match.Players)
-						
+						gm.batchRemoveClients(match.Players)
 					}
 				}
 			}
@@ -80,6 +77,6 @@ func (gm *GameManager) sendError(playerID uuid.UUID, code int, errMessage string
 	gm.clientMu.RUnlock()
 
 	if ok {
-		c.Send <- messageJSON
+		c.send <- messageJSON
 	}
 }

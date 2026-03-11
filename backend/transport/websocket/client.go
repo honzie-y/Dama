@@ -16,28 +16,35 @@ const (
 	maxMessageSize = 512
 )
 
+var upgrader = websocket.Upgrader{
+	ReadBufferSize: 4096,
+	WriteBufferSize: 4096,
+}
 
 type Client struct {
-	ID uuid.UUID
-	Hub *GameHub
-	Conn *websocket.Conn
-	Send chan []byte
+	id uuid.UUID
+	hub *GameHub
+	conn *websocket.Conn
+	send chan []byte
+	done chan struct{}
 }
 
 func (c *Client) readPump() {
 	defer func() {
-		c.Hub.Unregister <- c
-		c.Conn.Close()
+		if c.hub != nil {
+			c.hub.Unregister <- c
+		}
+		c.conn.Close()
 	}()
-	c.Conn.SetReadLimit(maxMessageSize)
-	c.Conn.SetReadDeadline(time.Now().Add(pongWait))
-	c.Conn.SetPongHandler(func(string) error {
-		c.Conn.SetReadDeadline(time.Now().Add(pongWait))
+	c.conn.SetReadLimit(maxMessageSize)
+	c.conn.SetReadDeadline(time.Now().Add(pongWait))
+	c.conn.SetPongHandler(func(string) error {
+		c.conn.SetReadDeadline(time.Now().Add(pongWait))
 		return nil
 	})
 
 	for {
-		_, message, err := c.Conn.ReadMessage()
+		_, message, err := c.conn.ReadMessage()
 		if err != nil {
 			if websocket.IsUnexpectedCloseError(err,
 				websocket.CloseGoingAway,
@@ -48,7 +55,9 @@ func (c *Client) readPump() {
 			break
 		}
 		// Temporary Impl !!
-		c.Hub.Broadcast <- message
+		if c.hub != nil {
+			c.hub.HandleMessage(c, message)
+		}
 	}
 }
 
@@ -56,31 +65,54 @@ func (c *Client) writePump() {
 	ticker := time.NewTicker(pingPeriod)
 	defer func() {
 		ticker.Stop()
-		c.Conn.Close()
+		c.conn.Close()
 	}()
 
 	for {
 		select {
-		case message, ok := <-c.Send:
-			c.Conn.SetWriteDeadline(time.Now().Add(writeWait))
+		case <- c.done:
+			c.conn.WriteMessage(websocket.CloseMessage, []byte{})
+			return
+		case message, ok := <-c.send:
+			c.conn.SetWriteDeadline(time.Now().Add(writeWait))
 			if !ok {
-				c.Conn.WriteMessage(websocket.CloseMessage, []byte{})
+				c.conn.WriteMessage(websocket.CloseMessage, []byte{})
 				return
 			}
 
-			err := c.Conn.WriteMessage(websocket.TextMessage, message)
+			err := c.conn.WriteMessage(websocket.TextMessage, message)
 			if err != nil {
 				return
 			}
 		case <- ticker.C:
-			c.Conn.SetWriteDeadline(time.Now().Add(writeWait))
-			if err := c.Conn.WriteMessage(websocket.PingMessage, nil); err != nil {
+			c.conn.SetWriteDeadline(time.Now().Add(writeWait))
+			if err := c.conn.WriteMessage(websocket.PingMessage, nil); err != nil {
 				return
 			}
 		}
 	}
 }
 
-func serveWs(c *gin.Context) {
-
+func (c *Client) close() {
+	close(c.done)
+	c.conn.Close()
 }
+
+func serveRegisteredWs(c *gin.Context, userID uuid.UUID) {
+	conn, err := upgrader.Upgrade(c.Writer, c.Request, nil)
+	if err != nil {
+		log.Println(err)
+		return
+	}
+	
+	client := &Client{
+		id: userID, 
+		conn: conn, 
+		send: make(chan []byte, 256),
+		done: make(chan struct{}),
+	}
+	
+	go client.writePump()
+	go client.readPump()
+}
+
