@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"log"
 	"sync"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/honzie-y/horse-coin/backend/models"
@@ -18,8 +19,8 @@ type GameManager struct {
 	clientMu sync.RWMutex
 	unassignedClients map[uuid.UUID]*Client
 	
-	hubMu sync.Mutex
-	hubs map[uuid.UUID]*GameHub
+	// hubMu sync.Mutex
+	// hubs map[uuid.UUID]*GameHub
 }
 
 
@@ -28,7 +29,7 @@ func NewGameManager(redis *redis.Client) *GameManager {
 		store: redis,
 		gameLevels: []string{"easy", "medium", "hard"},
 		unassignedClients: make(map[uuid.UUID]*Client),
-		hubs: make(map[uuid.UUID]*GameHub),
+		// hubs: make(map[uuid.UUID]*GameHub),
 	}
 }
 
@@ -61,6 +62,7 @@ func (gm *GameManager) Start(ctx context.Context) {
 						gm.batchRemoveClients(match.Players)
 					}
 				}
+				time.Sleep(2 * time.Second)
 			}
 		}(level)
 	}

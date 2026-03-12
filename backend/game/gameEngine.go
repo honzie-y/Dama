@@ -6,6 +6,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/honzie-y/horse-coin/backend/middleware"
 	"github.com/honzie-y/horse-coin/backend/models"
+	"gorm.io/gorm"
 )
 
 type GameStateStore interface {
@@ -23,6 +24,7 @@ type ActionHandler interface {
 type GameEngine struct {
 	chain *middleware.WSMiddlewareChain
 	store GameStateStore
+	db *gorm.DB
 	handlers map[string]ActionHandler
 }
 
@@ -31,23 +33,13 @@ type GameType struct {
 	GameLevel string
 }
 
-func NewGameEngine(chain *middleware.WSMiddlewareChain, store GameStateStore) *GameEngine {
+func NewGameEngine(chain *middleware.WSMiddlewareChain, store GameStateStore, db *gorm.DB) *GameEngine {
 	return &GameEngine{
 		chain: chain,
 		store: store,
+		db: db,
 		handlers: make(map[string]ActionHandler),
 	}
-}
-
-
-func (e *GameEngine) GetGameState(ctx context.Context, gameID uuid.UUID) (*models.GameState, error) {
-	return e.store.GetState(ctx, gameID)
-}
-
-func (e *GameEngine) SaveGameState(ctx context.Context, state *models.GameState) error {
-
-	// TO DO
-	return nil
 }
 
 

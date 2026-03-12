@@ -98,7 +98,7 @@ func (c *Client) close() {
 	c.conn.Close()
 }
 
-func serveRegisteredWs(c *gin.Context, userID uuid.UUID) {
+func ServeUserWs(c *gin.Context, userID uuid.UUID) {
 	conn, err := upgrader.Upgrade(c.Writer, c.Request, nil)
 	if err != nil {
 		log.Println(err)
@@ -112,6 +112,23 @@ func serveRegisteredWs(c *gin.Context, userID uuid.UUID) {
 		done: make(chan struct{}),
 	}
 	
+	go client.writePump()
+	go client.readPump()
+}
+
+func ServeGuestWs(c *gin.Context) {
+	conn, err := upgrader.Upgrade(c.Writer, c.Request, nil)
+	if err != nil {
+		log.Println(err)
+		return
+	}
+
+	client := &Client{
+		conn: conn,
+		send: make(chan []byte, 256),
+		done: make(chan struct{}),
+	}
+
 	go client.writePump()
 	go client.readPump()
 }
