@@ -10,10 +10,13 @@ import (
 	"github.com/google/uuid"
 	"github.com/honzie-y/horse-coin/backend/models"
 	"github.com/redis/go-redis/v9"
+	"gorm.io/gorm"
 )
 
 type GameManager struct {
 	store *redis.Client
+	db *gorm.DB
+
 	gameLevels []string
 
 	clientMu sync.RWMutex
@@ -24,9 +27,10 @@ type GameManager struct {
 }
 
 
-func NewGameManager(redis *redis.Client) *GameManager {
+func NewGameManager(redis *redis.Client, db *gorm.DB) *GameManager {
 	return &GameManager{
 		store: redis,
+		db: db,
 		gameLevels: []string{"easy", "medium", "hard"},
 		unassignedClients: make(map[uuid.UUID]*Client),
 		// hubs: make(map[uuid.UUID]*GameHub),

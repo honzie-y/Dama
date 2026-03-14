@@ -11,6 +11,12 @@ import (
 	"github.com/honzie-y/horse-coin/backend/models"
 )
 
+var levelCoinsMap = map[string]int{
+	"easy": 100,
+	"medium": 200,
+	"hard": 300,
+}
+
 func groupBySize(players []JoinPlayer) map[int][]JoinPlayer {
 	result := make(map[int][]JoinPlayer)
 	for _, p := range players {
@@ -33,7 +39,7 @@ func findMatches(players []JoinPlayer, level string, size int) []models.GameStat
 				PlayerID: player.PlayerID,
 				Username: player.Username,
 				HorsePieces: [20]models.HorseState{},
-				Coins: player.Coins,
+				Points: 0,
 				CurrDice: [3]int{},
 				TrueDice: [3]int{},
 				SideDice: make([][3]int, 0),
@@ -48,6 +54,7 @@ func findMatches(players []JoinPlayer, level string, size int) []models.GameStat
 			Bot: false,
 			Players: playersInMatch,
 			CurrTurn: playersInMatch[0].PlayerID,
+			TotalCoins: size * levelCoinsMap[level],
 			Status: "ready",
 			Round: 0,
 			UpdatedAt: time.Now(),
@@ -72,6 +79,7 @@ func (gm *GameManager) saveNewMatch(ctx context.Context, match models.GameState)
 		"game_size": match.GameSize,
 		"bot": match.Bot,
 		"curr_turn": match.CurrTurn.String(),
+		"total_coins": match.TotalCoins,
 		"status": match.Status,
 		"round": match.Round,
 		"updated_at": match.UpdatedAt.UnixMilli(),
@@ -85,7 +93,7 @@ func (gm *GameManager) saveNewMatch(ctx context.Context, match models.GameState)
 		pipe.HSet(ctx, playerKey(match.GameID, p.PlayerID), map[string]interface{}{
 			"player_id": p.PlayerID.String(),
 			"username": p.Username,
-			"coins": p.Coins,
+			"points": p.Points,
 			"curr_dice": string(currDiceJSON),
 			"true_dice": string(trueDiceJSON),
 			"side_dice": string(sideDiceJSON),
@@ -107,6 +115,17 @@ func (gm *GameManager) saveNewMatch(ctx context.Context, match models.GameState)
 
 	_, err := pipe.Exec(ctx)
 	return err
+}
+
+func (gm *GameManager) updateCoins(ctx context.Context, players []models.PlayerState) error {
+	playerIDs := make([]uuid.UUID, len(players))
+	for i, player := range players {
+		playerIDs[i] = player.PlayerID
+	}
+
+	// gm.db.WithContext(&models.User).
+
+	return nil
 }
 
 func gameKey(gameID uuid.UUID) string {

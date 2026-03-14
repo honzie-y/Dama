@@ -14,7 +14,6 @@ type JoinPlayer struct {
 	PlayerID uuid.UUID `json:"player_id"`
 	Username string `json:"username"`
 	GameSize int `json:"game_size"`
-	Coins int `json:"coins"`
 }
 
 func (gm *GameManager) Join(ctx context.Context, p JoinPlayer, level string) error {
@@ -49,23 +48,26 @@ func (gm *GameManager) getAllJoinPlayersOfLevel(ctx context.Context, level strin
 
 
 
-func (gm *GameManager) removeJoinPlayers(ctx context.Context, level string, size int,players []models.PlayerState) (bool, error) {
+func (gm *GameManager) removeJoinPlayers(ctx context.Context, level string, size int, players []models.PlayerState) (bool, error) {
 	joinPlayers := make([]JoinPlayer, 0, len(players))
 	for _, p := range players {
 		joinPlayers = append(joinPlayers, JoinPlayer{
 			PlayerID: p.PlayerID,
 			Username: p.Username,
 			GameSize: size,
-			Coins: p.Coins,
 		})
 	}
 
 	script := redis.NewScript(`
-		for i, member in ipairs(ARGV) do
-			local removed = redis.call('ZREM', KEYS[1], member)
-			if removed == 0 then
+		for i = 1, #ARGV do
+			local score = redis.call('ZSCORE', KEYS[1], ARGV[i])
+			if not score then
 				return 0
 			end
+		end
+
+		for i = 1, #ARGV do
+			redis.call('ZREM', KEYS[1], ARGV[i])
 		end
 		return 1
 	`)
