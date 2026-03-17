@@ -37,7 +37,9 @@ func NewGameManager(redis *redis.Client, db *gorm.DB) *GameManager {
 	}
 }
 
+/* Game Matching Logic
 
+*/
 func (gm *GameManager) Start(ctx context.Context) {
 	for _, level := range gm.gameLevels {
 		go func(l string) {
@@ -59,9 +61,11 @@ func (gm *GameManager) Start(ctx context.Context) {
 								gm.sendError(player.PlayerID, 1011, "Failed to make a match")
 							}
 						} else {
+							gm.updateCoins(ctx, match.Players, l)
 							newHub := gm.createNewHub(match.GameID)
 							clients := gm.getUnassignedClientsFromNewMatch(match.Players)
 							gm.registerClientsToHub(clients, newHub)
+							gm.initState(match, newHub)
 						}
 						gm.batchRemoveClients(match.Players)
 					}

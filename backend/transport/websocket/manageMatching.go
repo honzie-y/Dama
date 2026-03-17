@@ -4,11 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"strconv"
 	"time"
 
 	"github.com/google/uuid"
 	"github.com/honzie-y/horse-coin/backend/models"
+	"gorm.io/gorm"
 )
 
 var levelCoinsMap = map[string]int{
@@ -40,10 +40,8 @@ func findMatches(players []JoinPlayer, level string, size int) []models.GameStat
 				Username: player.Username,
 				HorsePieces: [20]models.HorseState{},
 				Points: 0,
-				CurrDice: [3]int{},
 				TrueDice: [3]int{},
 				SideDice: make([][3]int, 0),
-				TrueDicePunish: 0,
 				Connected: false,
 			})
 		}
@@ -51,12 +49,16 @@ func findMatches(players []JoinPlayer, level string, size int) []models.GameStat
 			GameID: uuid.New(),
 			GameLevel: level,
 			GameSize: size,
+			TotalCoins: size * levelCoinsMap[level],
 			Bot: false,
 			Players: playersInMatch,
-			CurrTurn: playersInMatch[0].PlayerID,
-			TotalCoins: size * levelCoinsMap[level],
-			Status: "ready",
-			Round: 0,
+			RoundMonitor: models.RoundMonitor{
+				DiceOwner: playersInMatch[0].PlayerID,
+				CurrDice: [3]int{},
+				DiceTimes: 1,
+			},
+			Board: [91]models.Cell{},
+			Status: "active",
 			UpdatedAt: time.Now(),
 		})
 	}
@@ -71,61 +73,57 @@ func (gm *GameManager) saveNewMatch(ctx context.Context, match models.GameState)
 		playerIDs[i] = p.PlayerID.String()
 	}
 
+	roundMonitorJSON, _ := json.Marshal(match.RoundMonitor)
+	boardJSON, _ := json.Marshal(match.Board)
+
 	playerIDsJSON, _ := json.Marshal(playerIDs)
 	pipe.HSet(ctx, gameKey(match.GameID), map[string]interface{}{
 		"game_id": match.GameID.String(),
-		"player_ids": string(playerIDsJSON),
 		"game_level": match.GameLevel,
 		"game_size": match.GameSize,
-		"bot": match.Bot,
-		"curr_turn": match.CurrTurn.String(),
 		"total_coins": match.TotalCoins,
+		"bot": match.Bot,
+		"player_ids": string(playerIDsJSON),
+		"round_monitor": string(roundMonitorJSON),
+		"board": string(boardJSON),
 		"status": match.Status,
-		"round": match.Round,
 		"updated_at": match.UpdatedAt.UnixMilli(),
 	})
 
 	for _, p := range match.Players {
-		currDiceJSON, _ := json.Marshal(p.CurrDice)
 		trueDiceJSON, _ := json.Marshal(p.TrueDice)
 		sideDiceJSON, _ := json.Marshal(p.SideDice)
+		horsePiecesJSON, _ := json.Marshal(p.HorsePieces)
+
 
 		pipe.HSet(ctx, playerKey(match.GameID, p.PlayerID), map[string]interface{}{
 			"player_id": p.PlayerID.String(),
 			"username": p.Username,
+			"horse_pieces": string(horsePiecesJSON),
 			"points": p.Points,
-			"curr_dice": string(currDiceJSON),
 			"true_dice": string(trueDiceJSON),
 			"side_dice": string(sideDiceJSON),
-			"true_dice_punish": p.TrueDicePunish,
 			"connected": p.Connected,
 		})
-
-		horsesFields := make(map[string]interface{}, len(p.HorsePieces))
-
-		for i, horse := range p.HorsePieces {
-			horseJSON, err := json.Marshal(horse)
-			if err != nil {
-				return fmt.Errorf("marshal horse %d: %w", i, err)
-			}
-			horsesFields[strconv.Itoa(i)] = string(horseJSON)
-		}
-		pipe.HSet(ctx, horsesKey(match.GameID, p.PlayerID), horsesFields)
 	}
 
 	_, err := pipe.Exec(ctx)
 	return err
 }
 
-func (gm *GameManager) updateCoins(ctx context.Context, players []models.PlayerState) error {
+func (gm *GameManager) updateCoins(ctx context.Context, players []models.PlayerState, level string) error {
 	playerIDs := make([]uuid.UUID, len(players))
 	for i, player := range players {
 		playerIDs[i] = player.PlayerID
 	}
 
-	// gm.db.WithContext(&models.User).
+	result := gm.db.WithContext(ctx).Model(&models.User{}).Where("user_id IN ?", playerIDs).Update("game_coins", gorm.Expr("game_coins - ?", levelCoinsMap[level]))
 
-	return nil
+	return result.Error
+}
+
+func (gm *GameManager) initState(match models.GameState, hub *GameHub) {
+	hub.BroadcastJSON("START_GAME", match)
 }
 
 func gameKey(gameID uuid.UUID) string {
@@ -134,8 +132,4 @@ func gameKey(gameID uuid.UUID) string {
 
 func playerKey(gameID, playerID uuid.UUID) string {
 	return fmt.Sprintf("game:%s:player:%s", gameID, playerID)
-}
-
-func horsesKey(gameID, playerID uuid.UUID) string {
-	return fmt.Sprintf("game:%s:player:%s:horses", gameID, playerID)
 }

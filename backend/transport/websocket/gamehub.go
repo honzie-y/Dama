@@ -93,6 +93,7 @@ func (h *GameHub) HandleMessage(client *Client, raw []byte) {
 func (h *GameHub) BroadcastJSON(msgType string, payload interface{}) {
 	data, _ := json.Marshal(payload)
 	msg, _ := json.Marshal(models.GenericUpdateMessage{
+		GameID: h.gameID,
 		Type: msgType,
 		Payload: data,
 	})
@@ -103,6 +104,7 @@ func (h *GameHub) BroadcastJSON(msgType string, payload interface{}) {
 func (h *GameHub) SendToClient(client *Client, msgType string, payload interface{}) {
 	data, _ := json.Marshal(payload)
 	msg, _ := json.Marshal(models.GenericUpdateMessage{
+		GameID: h.gameID,
 		Type: msgType,
 		Payload: data,
 	})

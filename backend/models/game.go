@@ -28,12 +28,12 @@ type GameState struct {
 	GameID uuid.UUID `json:"game_id"`
 	GameLevel string `json:"game_level"`
 	GameSize int `json:"game_size"`
+	TotalCoins int `json:"total_coins"`
 	Bot bool `json:"bot"`
 	Players []PlayerState `json:"players"`
-	CurrTurn uuid.UUID `json:"curr_turn"`
-	TotalCoins int `json:"total_coins"`
+	RoundMonitor
+	Board [91]Cell `json:"board"` // Don't forget to add this to the manageMatching
 	Status string `json:"status"`
-	Round int `json:"round"`
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
@@ -42,15 +42,25 @@ type PlayerState struct {
 	Username string `json:"username"`
 	HorsePieces [20]HorseState `json:"horse_pieces"`
 	Points int `json:"points"`
-	CurrDice [3]int `json:"curr_dice"`
 	TrueDice [3]int `json:"true_dice"`
 	SideDice [][3]int `json:"side_dice"`
-	TrueDicePunish int `json:"true_dice_punish"`
 	Connected bool `json:"connected"`
 }
 
 type HorseState struct {
-	Position [3]int `json:"position"`
+	Position int `json:"position"`
 	OnBoard bool `json:"on_board"`
 }
+
+type Cell struct {
+	CurrOwner uuid.UUID `json:"curr_owner"`
+	HorsePieces []int `json:"horse_pieces"`
+}
+
+type RoundMonitor struct {
+	DiceOwner uuid.UUID `json:"dice_owner"`
+	CurrDice [3]int `json:"curr_dice"`
+	DiceTimes int `json:"dice_times"`
+}
+
 
