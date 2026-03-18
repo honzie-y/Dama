@@ -7,11 +7,11 @@ type Cell struct {
 }
 
 type DicesInfo struct {
-	Name string
-	Type string
-	N int
-	M int
-	HHGC bool
+	Name string `json:"name"`
+	Type string `json:"type"`
+	N int `json:"n"`
+	M int `json:"m"`
+	HHGC bool `json:"hhgc"`
 }
 
 

@@ -8,7 +8,7 @@ import (
 )
 
 type ActionHandler interface {
-	Handle(message *models.IncomingMessage, redis *redis.Client) (*models.GenericUpdateMessage, error)
+	Handle(message models.IncomingMessage, redis *redis.Client) (models.GenericUpdateMessage)
 }
 
 // concurrency issue?
@@ -34,8 +34,8 @@ func NewGameEngine(chain *middleware.WSMiddlewareChain, redis *redis.Client, db 
 }
 
 
-func (e *GameEngine) HandleAction(message *models.IncomingMessage) (*models.GenericUpdateMessage, error) {
-	return nil, nil
+func (gm *GameEngine) HandleAction(message models.IncomingMessage) (models.GenericUpdateMessage) {
+	return models.GenericUpdateMessage{}
 }
 
 func (gm *GameEngine) Register(action string, handler ActionHandler) {

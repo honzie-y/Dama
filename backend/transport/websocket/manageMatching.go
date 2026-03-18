@@ -52,11 +52,10 @@ func findMatches(players []JoinPlayer, level string, size int) []models.GameStat
 			TotalCoins: size * levelCoinsMap[level],
 			Bot: false,
 			Players: playersInMatch,
-			RoundMonitor: models.RoundMonitor{
-				DiceOwner: playersInMatch[0].PlayerID,
-				CurrDice: [3]int{},
-				DiceTimes: 1,
-			},
+			DiceOwner: playersInMatch[0].PlayerID,
+			CurrDice: [3]int{},
+			DiceTimes: 1,
+			Round: 0,
 			Board: [91]models.Cell{},
 			Status: "active",
 			UpdatedAt: time.Now(),
@@ -73,8 +72,8 @@ func (gm *GameManager) saveNewMatch(ctx context.Context, match models.GameState)
 		playerIDs[i] = p.PlayerID.String()
 	}
 
-	roundMonitorJSON, _ := json.Marshal(match.RoundMonitor)
 	boardJSON, _ := json.Marshal(match.Board)
+	currDiceJSON, _ := json.Marshal(match.CurrDice)
 
 	playerIDsJSON, _ := json.Marshal(playerIDs)
 	pipe.HSet(ctx, gameKey(match.GameID), map[string]interface{}{
@@ -84,7 +83,10 @@ func (gm *GameManager) saveNewMatch(ctx context.Context, match models.GameState)
 		"total_coins": match.TotalCoins,
 		"bot": match.Bot,
 		"player_ids": string(playerIDsJSON),
-		"round_monitor": string(roundMonitorJSON),
+		"dice_owner": match.Players[0].PlayerID.String(),
+		"curr_dice": string(currDiceJSON),
+		"dice_times": match.DiceTimes,
+		"round": match.Round,
 		"board": string(boardJSON),
 		"status": match.Status,
 		"updated_at": match.UpdatedAt.UnixMilli(),

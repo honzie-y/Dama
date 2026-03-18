@@ -31,7 +31,10 @@ type GameState struct {
 	TotalCoins int `json:"total_coins"`
 	Bot bool `json:"bot"`
 	Players []PlayerState `json:"players"`
-	RoundMonitor
+	DiceOwner uuid.UUID `json:"dice_owner"`
+	CurrDice [3]int `json:"curr_dice"`
+	DiceTimes int `json:"dice_times"`
+	Round int `json:"round"`
 	Board [91]Cell `json:"board"` // Don't forget to add this to the manageMatching
 	Status string `json:"status"`
 	UpdatedAt time.Time `json:"updated_at"`
@@ -55,12 +58,6 @@ type HorseState struct {
 type Cell struct {
 	CurrOwner uuid.UUID `json:"curr_owner"`
 	HorsePieces []int `json:"horse_pieces"`
-}
-
-type RoundMonitor struct {
-	DiceOwner uuid.UUID `json:"dice_owner"`
-	CurrDice [3]int `json:"curr_dice"`
-	DiceTimes int `json:"dice_times"`
 }
 
 
