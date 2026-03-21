@@ -1,11 +1,13 @@
 package game
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 
 	"github.com/google/uuid"
 	"github.com/honzie-y/horse-coin/backend/models"
+	"github.com/redis/go-redis/v9"
 )
 
 // handler for error message generation
@@ -18,11 +20,20 @@ func sendError(gameID uuid.UUID, code int, message string) (models.GenericUpdate
 	return models.GenericUpdateMessage{GameID: gameID, Type: "ERROR", Payload: payloadJSON}
 }
 
+func getGameState(ctx context.Context, gameID uuid.UUID, store *redis.Client) (models.GameState, error) {
+	var match models.GameState
+	matchString, err := store.Get(ctx, gameKey(gameID)).Result()
+	if err == redis.Nil || err != nil {
+		return models.GameState{}, err
+	}
+	err = json.Unmarshal([]byte(matchString), &match)
+	if err != nil {
+		return models.GameState{}, err
+	}
+	return match, nil
+}
+
 
 func gameKey(gameID uuid.UUID) string {
 	return fmt.Sprintf("game:%s", gameID)
-}
-
-func playerKey(gameID, playerID uuid.UUID) string {
-	return fmt.Sprintf("game:%s:player:%s", gameID, playerID)
 }

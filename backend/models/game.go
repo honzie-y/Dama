@@ -53,6 +53,7 @@ type PlayerState struct {
 type HorseState struct {
 	Position int `json:"position"`
 	OnBoard bool `json:"on_board"`
+	ReachedDest bool `json:"reached_dest"`
 }
 
 type Cell struct {

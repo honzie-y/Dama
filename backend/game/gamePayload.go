@@ -1,12 +1,8 @@
 package game
 
 import (
-	"encoding/json"
-
 	"github.com/google/uuid"
 )
-
-type Dices [3]int
 
 type GameAction string
 
@@ -17,8 +13,8 @@ const (
 )
 
 type handlePayload struct {
-	Update json.RawMessage `json:"update"`
-	Next json.RawMessage `json:"next"`
+	Update any `json:"update"`
+	Next any `json:"next"`
 }
 
 type moveHorses struct {
@@ -60,7 +56,6 @@ type nextAction struct {
 	PlayerID uuid.UUID `json:"player_id"`
 	Action GameAction `json:"action"`
 }
-
 
 
 
