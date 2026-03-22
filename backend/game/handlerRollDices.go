@@ -29,6 +29,12 @@ func (h *RollDiceHandler) Handle(message models.IncomingMessage, store *redis.Cl
 		return sendError(message.GameID, 1011, err.Error())
 	}
 
+	currPlayerIdx := match.Round % len(match.Players)
+
+	if match.Players[currPlayerIdx].PlayerID != message.PlayerID {
+		return sendError(message.GameID, 1011, "Internal Error")
+	}
+
 	rolledDices, dicesInfo, err := getRolledDicesInfo(message.Payload)	
 	if err != nil {
 		return sendError(message.GameID, 1007, err.Error())
@@ -67,7 +73,7 @@ func handleShangCai(playerID uuid.UUID, match *models.GameState, dicesInfo Dices
 	var update any
 	var next nextAction
 
-	currPlayerIdx := match.Round % len(match.Players)
+	
 
 	/* Increment Points of the Player */
 	match.Players[currPlayerIdx].Points += dicesInfo.N
@@ -84,7 +90,7 @@ func handleShangCai(playerID uuid.UUID, match *models.GameState, dicesInfo Dices
 		update = rollDicesUpdate{
 			PlayerID: playerID,
 			UpdateOf: rollDices,
-			Points: dicesInfo.N,
+			Points: match.Players[currPlayerIdx].Points,
 			Dices: dicesInfo,
 		}
 		next = nextAction{
@@ -92,7 +98,10 @@ func handleShangCai(playerID uuid.UUID, match *models.GameState, dicesInfo Dices
 			Action: chooseHorsesToWalk,
 		}
 	} else {
-		
+		mh, ah := shangCaiPlaceHorses(match, currPlayerIdx, dicesInfo)
+		update = rollDicesPlaceHorsesUpdate{
+			PlayerID: playerID,
+		}
 	}
 	
 	
@@ -124,12 +133,28 @@ func checkAllHorsesOnBoard(horsePieces [20]models.HorseState) bool {
 	return horsesAllOnBoard
 }
 
-
+/* Place Horses Rules
+   1. the starting point is the first cell
+   2. when the cell is not accessible, player should finish the left steps by turning back
+   3. If the cell is accessible and the pieces inside are own pieces, then they can be piled 
+      together, and no further steps with an extra DiceTimes.
+      If the cell is accessible and the pieces inside are not own pieces, then attack the horses 
+	  and occupy the cell, and no further steps with an extra DiceTimes and correspongding reward points
+   4. If the final position is the empty nests(excluding 起点, 终点, and 飞龙院) with no other players' 
+      horse pieces, get one reward point.
+   5. cannot enter or pass nests(excluding 起点, 终点, and 飞龙院) that have other players' horse pieces
+*/
 func shangCaiPlaceHorses(match *models.GameState, currPlayerIdx int, dicesInfo DicesInfo) (moveHorses, AttackedHorses) {
+	var mh moveHorses
+	var ah AttackedHorses
+
+	/* compute the amount of horse pieces to place */
 	horsesToPlaceNum := dicesInfo.N
 	if slices.Contains(match.Players[currPlayerIdx].SideDice, match.CurrDice) {
 		horsesToPlaceNum += 2
 	}
+
+	/* find the exact horse pieces to place (<= horsesToPlaceNum) */
 	horsesToPlace := make([]int, 0, horsesToPlaceNum)
 	horsesAdded := 0
 	for i, hp := range match.Players[currPlayerIdx].HorsePieces {
@@ -142,16 +167,97 @@ func shangCaiPlaceHorses(match *models.GameState, currPlayerIdx int, dicesInfo D
 		}
 	}
 
+	/* compute the final position of placed horse pieces */
 	finalPosition := -1
-
+	pte := 0 // Position To Enter
+	direction := 1
 	for i := 0; i < dicesInfo.M; i++ {
-		if match.Board[i].CurrOwner == uuid.Nil {
-			finalPosition++
-			continue
+		if match.Board[pte].CurrOwner == uuid.Nil || len(match.Board[pte].HorsePieces) == 0 {
+			finalPosition = pte
+			pte += direction
+			if pte == -1 && direction == -1{
+				pte = 1
+				direction = -direction
+			}
+		} else {
+			if match.Board[pte].CurrOwner == match.Players[currPlayerIdx].PlayerID {
+				finalPosition = pte
+				match.DiceTimes++
+				break
+			} else {
+				/* check if is a nest that has owner now */
+				if _, ok := nests[pte]; ok {
+					direction = -direction
+					pte += direction
+					continue
+				}
+				if len(match.Board[pte].HorsePieces) > len(horsesToPlace) {
+					direction = -direction
+					pte += direction
+				} else {
+					finalPosition = pte
+					ah = attackHorses(finalPosition, match.Board[finalPosition].CurrOwner, match.Board[finalPosition].HorsePieces, match)
+					if len(ah.HorsePieces) >= 20 {
+						match.Players[currPlayerIdx].Points += 50
+					} else {
+						match.Players[currPlayerIdx].Points += len(ah.HorsePieces)
+					}
+					match.DiceTimes++
+					break
+				}
+			}
 		}
-		
 	}
 
+	/* update the information for the player's horse pieces */
+	for _, hpIdx := range horsesToPlace {
+		match.Players[currPlayerIdx].HorsePieces[hpIdx].OnBoard = true
+		match.Players[currPlayerIdx].HorsePieces[hpIdx].Position = finalPosition
+	}
+	mh = moveHorses{
+		PlayerID: match.Players[currPlayerIdx].PlayerID,
+		HorsePieces: horsesToPlace,
+		Steps: dicesInfo.M,
+		FinalPosition: finalPosition,
+	}
+
+	/* update Board Cell at finalPosition, if the starting cell has no owners */
+	if finalPosition != 0 {
+		match.Board[finalPosition].CurrOwner = match.Players[currPlayerIdx].PlayerID
+		match.Board[finalPosition].HorsePieces = horsesToPlace
+	}
+	
+
+	/* update Points if finalPosition is a nest */
+	if _, ok := nests[finalPosition]; ok {
+		match.Players[currPlayerIdx].Points++
+	}
+
+	return mh, ah
+}
+
+/* potential errors:
+   1. player does not existed
+*/
+func attackHorses(cellPos int, attackedPlayerID uuid.UUID, attackedHorsePieces []int, match *models.GameState) AttackedHorses {
+	playerIdx := -1
+	for i, p := range match.Players {
+		if p.PlayerID == attackedPlayerID {
+			playerIdx = i
+			break
+		}
+	}
+	
+	for _, hpIdx := range attackedHorsePieces {
+		match.Players[playerIdx].HorsePieces[hpIdx] = models.HorseState{}
+	}
+
+	match.Board[cellPos] = models.Cell{}
+
+	return AttackedHorses{
+		PlayerID: attackedPlayerID,
+		HorsePieces: attackedHorsePieces,
+	}
 }
 
 

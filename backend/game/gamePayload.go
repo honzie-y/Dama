@@ -48,6 +48,7 @@ type rollDicesUpdate struct {
 type walkHorsesUpdate struct {
 	PlayerID uuid.UUID `json:"player_id"`
 	UpdateOf GameAction `json:"update_of"`
+	Points int `json:"points"`
 	WalkHorses moveHorses `json:"walk_horses"`
 	AttackedHorses `json:"attacked_horses"`
 }

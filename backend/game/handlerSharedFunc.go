@@ -10,6 +10,11 @@ import (
 	"github.com/redis/go-redis/v9"
 )
 
+var (
+	nests = map[int]struct{}{
+		9: {}, 18: {}, 27: {}, 36: {}, 45: {}, 54: {}, 63: {}, 72: {}}
+)
+
 // handler for error message generation
 func sendError(gameID uuid.UUID, code int, message string) (models.GenericUpdateMessage) {
 	payload := models.ErrorMessage{

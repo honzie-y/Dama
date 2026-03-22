@@ -78,7 +78,7 @@ func (gm *GameManager) updateCoins(ctx context.Context, players []models.PlayerS
 	for i, player := range players {
 		playerIDs[i] = player.PlayerID
 	}
-
+	
 	result := gm.db.WithContext(ctx).Model(&models.User{}).Where("user_id IN ?", playerIDs).Update("game_coins", gorm.Expr("game_coins - ?", levelCoinsMap[level]))
 
 	return result.Error
