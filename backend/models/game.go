@@ -20,7 +20,8 @@ type Game struct {
 type GamePlayer struct {
 	GameID uuid.UUID `json:"game_id" gorm:"column:game_id;not null"`
 	PlayerID uuid.UUID `json:"player_id" gorm:"column:player_id;not null"`
-	Coins int `json:"coins" gorm:"column:coins;not null"`
+	Points int `json:"points" gorm:"column:points;not null"`
+	Coints int `json:"coins" gorm:"column:coins;not null"`
 }
 
 // Game Sessions for real time
@@ -31,11 +32,13 @@ type GameState struct {
 	TotalCoins int `json:"total_coins"`
 	Bot bool `json:"bot"`
 	Players []PlayerState `json:"players"`
-	DiceOwner uuid.UUID `json:"dice_owner"`
-	CurrDice [3]int `json:"curr_dice"`
-	DiceTimes int `json:"dice_times"`
+	MoveOwner uuid.UUID `json:"move_owner"`
+	MoveTimes int `json:"move_times"`  // track two actions - walk horses and place horses 
+	DiceOwner uuid.UUID `json:"dice_owner"`// Priority: action times > dice times
+	DiceTimes int `json:"dice_times"` // track roll dices
+	TrueSideHits int `json:"true_side_hits"`
 	Round int `json:"round"`
-	Board [91]Cell `json:"board"` // Don't forget to add this to the manageMatching
+	Board [91]Cell `json:"board"`
 	Status string `json:"status"`
 	UpdatedAt time.Time `json:"updated_at"`
 }
@@ -45,6 +48,8 @@ type PlayerState struct {
 	Username string `json:"username"`
 	HorsePieces [20]HorseState `json:"horse_pieces"`
 	Points int `json:"points"`
+	LatestDice [3]int `json:"latest_dice"`
+	DiceM int `json:"dice_m"`
 	TrueDice [3]int `json:"true_dice"`
 	SideDice [][3]int `json:"side_dice"`
 	Connected bool `json:"connected"`

@@ -8,7 +8,7 @@ type GameAction string
 
 const (
 	rollDices GameAction = "roll_dices"
-	rollDicesPlaceHorses GameAction = "roll_dices_place_horses"
+	placeHorses GameAction = "place_horses"
 	chooseHorsesToWalk GameAction = "choose_horses_to_walk"
 )
 
@@ -29,25 +29,34 @@ type AttackedHorses struct {
 	HorsePieces []int `json:"horses_pieces"`
 }
 
-type rollDicesPlaceHorsesUpdate struct {
-	PlayerID uuid.UUID `json:"player_id"`
+type placeHorsesUpdate struct {
 	UpdateOf GameAction `json:"update_of"`
+	PlayerID uuid.UUID `json:"player_id"`
 	Points int `json:"points"`
 	PlaceHorses moveHorses `json:"place_horses"`
 	AttackedHorses `json:"attacked_horses"`
-	Dices DicesInfo `json:"dices"`
 }
 
 type rollDicesUpdate struct {
-	PlayerID uuid.UUID `json:"player_id"`
 	UpdateOf GameAction `json:"update_of"`
+	PlayerID uuid.UUID `json:"player_id"`
 	Points int `json:"points"`
 	Dices DicesInfo `json:"dices"`
 }
 
-type walkHorsesUpdate struct {
-	PlayerID uuid.UUID `json:"player_id"`
+type rollDicesTwoPlayersUpdate struct {
 	UpdateOf GameAction `json:"update_of"`
+	PlayerOneID uuid.UUID `json:"player_one_id"`
+	PointsOne int `json:"points_one"`
+	PlayerTwoID uuid.UUID `json:"player_two_id"`
+	PointsTwo int `json:"points_two"`
+	Dices DicesInfo `json:"dices"`
+}
+
+
+type walkHorsesUpdate struct {
+	UpdateOf GameAction `json:"update_of"`
+	PlayerID uuid.UUID `json:"player_id"`
 	Points int `json:"points"`
 	WalkHorses moveHorses `json:"walk_horses"`
 	AttackedHorses `json:"attacked_horses"`

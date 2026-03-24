@@ -4,7 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"slices"
+	"fmt"
 	"time"
 
 	"github.com/google/uuid"
@@ -12,10 +12,13 @@ import (
 	"github.com/redis/go-redis/v9"
 )
 
-// Check round monitor related fields all the time
 // Only need to check if someone wins when there are horses reaching the destination
 
 type RollDiceHandler struct {}
+
+/* NOTES: */
+/* check action times first, then dice times */
+/* Later: remember to parse the IncomingMessage early in the middleware */
 
 func (h *RollDiceHandler) Handle(message models.IncomingMessage, store *redis.Client) (models.GenericUpdateMessage) {
 	var payload handlePayload
@@ -29,93 +32,259 @@ func (h *RollDiceHandler) Handle(message models.IncomingMessage, store *redis.Cl
 		return sendError(message.GameID, 1011, err.Error())
 	}
 
-	currPlayerIdx := match.Round % len(match.Players)
+	currRoundOwnerIdx := match.Round % len(match.Players)
 
-	if match.Players[currPlayerIdx].PlayerID != message.PlayerID {
-		return sendError(message.GameID, 1011, "Internal Error")
+	// get the current player(aka DiceOwner) index
+	diceOwnerIdx, err := getPlayerIndex(match.DiceOwner, &match)
+
+	if match.DiceOwner != message.PlayerID && currRoundOwnerIdx != diceOwnerIdx {
+		return sendError(message.GameID, 1011, "Internal Error: game state corruption")
 	}
 
-	rolledDices, dicesInfo, err := getRolledDicesInfo(message.Payload)	
+	if err != nil {
+		return sendError(message.GameID, 1011, "Internal Error: game state corruption")
+	}
+
+	rolledDices, dicesInfo, err := getRolledDicesInfo(message.Payload)
 	if err != nil {
 		return sendError(message.GameID, 1007, err.Error())
 	}
 
-	/* Update CurrDice */
-	match.CurrDice = rolledDices
+	/* Update DiceOwner's LatestDice */
+	match.Players[diceOwnerIdx].LatestDice = rolledDices
 	/* Decrement DiceTimes by 1, indicates dices have been thrown */
 	match.DiceTimes--
 	
 	switch dicesInfo.Type {
 	case "赏采":
+		payload = handleShangCai(diceOwnerIdx, dicesInfo, &match)
+		// error handle
 	case "罚采":
+		payload = handleFaCai(diceOwnerIdx, dicesInfo, &match)
 	case "散采":
+
 	default:
 		return sendError(message.GameID, 1011, "Internal Error")
 	}
+
+	// payloadJSON := 
 
 
 	return models.GenericUpdateMessage{}
 }
 
 /* ----- Handlers for Three Types of Cai ----- */
-
 /*	Handle Shang Cai
 	Update Logic:
-	check dices N => increment N points of the player
-	check HHGC => increment DiceTimes in Game State by 1 if true
-	check HorsesAllOnBoard => place horses first if false (check side dices to increment N by 2), check attacked horses
+	* check dices N => increment N points of the dice owner
+	* set the move owner to dice owner and move times to 1
+	* check HHGC => increment MoveTimes in Game State by 1 if true
 	
-	Two Situations for Next Action:
-	place horses => check left DiceTimes => if DiceTimes > 0, DiceOwner and Round remain unchanged, next action is the Same Player Roll Dices
-	no place horses => next action is Choose Horses to Walk
+	Next Action:
+	check move owner's all horses on board => 
+	* true => choose horses to walk
+	* false => place horses
 */
-func handleShangCai(playerID uuid.UUID, match *models.GameState, dicesInfo DicesInfo) (handlePayload, error) {
-	var update any
+func handleShangCai(diceOwnerIdx int, dicesInfo DicesInfo, match *models.GameState) (handlePayload) {
+	var update rollDicesUpdate
 	var next nextAction
 
-	
-
 	/* Increment Points of the Player */
-	match.Players[currPlayerIdx].Points += dicesInfo.N
+	match.Players[diceOwnerIdx].Points += dicesInfo.N
 
-	/* Increment DiceTimes by 1 If ShangCai is HHGC */
+	/* Set Move Owner and Move Times */
+	match.MoveOwner = match.DiceOwner
+	match.MoveTimes = 1
+
+	/* Increment MoveTimes by 1 If ShangCai is HHGC */
 	if dicesInfo.HHGC {
-		match.DiceTimes++
+		match.MoveTimes++
 	}
 
 	/* Check if all the horse pieces are on the board */
-	allHorsesOnBoard := checkAllHorsesOnBoard(match.Players[currPlayerIdx].HorsePieces)
+	allHorsesOnBoard := checkAllHorsesOnBoard(match.Players[diceOwnerIdx].HorsePieces)
+
+	update = rollDicesUpdate{
+		UpdateOf: rollDices,
+		PlayerID: match.DiceOwner,
+		Points: match.Players[diceOwnerIdx].Points,
+		Dices: dicesInfo,
+	}
 
 	if allHorsesOnBoard {
-		update = rollDicesUpdate{
-			PlayerID: playerID,
-			UpdateOf: rollDices,
-			Points: match.Players[currPlayerIdx].Points,
-			Dices: dicesInfo,
-		}
 		next = nextAction{
-			PlayerID: playerID,
+			PlayerID: match.MoveOwner,
 			Action: chooseHorsesToWalk,
 		}
 	} else {
-		mh, ah := shangCaiPlaceHorses(match, currPlayerIdx, dicesInfo)
-		update = rollDicesPlaceHorsesUpdate{
-			PlayerID: playerID,
+		next = nextAction{
+			PlayerID: match.MoveOwner,
+			Action: placeHorses,
 		}
 	}
-	
-	
+
+	return handlePayload{
+		Update: update,
+		Next: next,
+	}
+}
+
+/* Handle Fa Cai
+   Update Logic:
+   * check dices N => decrement dice owner's points by two.
+   * set the move owner to the next player and move times to 1
+
+   Next Action:
+   check move owner's all horses on board => 
+   * true => choose horses to walk
+   * false => place horses
+*/
+func handleFaCai(diceOwnerIdx int, dicesInfo DicesInfo, match *models.GameState) (handlePayload) {
+	var update rollDicesUpdate
+	var next nextAction
+
+	/* Decrement current player's points by 2 */
+	match.Players[diceOwnerIdx].Points += dicesInfo.N
+
+	nextPlayerIdx := (match.Round + 1) % len(match.Players)
+
+	/* Set move owner and move times */
+	match.MoveOwner = match.Players[nextPlayerIdx].PlayerID
+	match.MoveTimes = 1
+
+	nextPlayerAllHorsesOnBoard := checkAllHorsesOnBoard(match.Players[nextPlayerIdx].HorsePieces)
+
+	update = rollDicesUpdate{
+		UpdateOf: rollDices,
+		PlayerID: match.DiceOwner,
+		Points: match.Players[diceOwnerIdx].Points,
+		Dices: dicesInfo,
+	}
+
+	if nextPlayerAllHorsesOnBoard {
+		next = nextAction{
+			PlayerID: match.MoveOwner,
+			Action: chooseHorsesToWalk,
+		}
+	} else {
+		next = nextAction{
+			PlayerID: match.MoveOwner,
+			Action: placeHorses,
+		}
+	}
+
+	return handlePayload{Update: update, Next: next}
+}
+
+/* Handle San Cai
+   Update Logic:
+   * first san cai and it's not others' true dice or side dice, then it becomes dice owner's true dice. 
+     => (use if side dice is already set to determine if true dice is just set)
+   * other's true or side dice => decrement dice owner's points by three or two, increment that player's points by three or two
+     => set move owner to that player and move times to 1
+   * true hit or side hit => decrement dice owner's points by three or two
+     => set move owner to the last player and move times to 1
+	 => set dice times to 1
+	 => can only rethrow three times, 
+	    the third time will double the punishment, 
+		and set the move owner to dice owner
+   **priority: Others' TrueSideDice > TrueSideHit
+
+   Next Action:
+   check move owner's all horses on board => 
+   * true => choose horses to walk
+   * false => place horses
+*/
+func handleSanCai(diceOwnerIdx int, rolledDices [3]int, dicesInfo DicesInfo, match *models.GameState) (handlePayload) {
+	var update any
+	var next nextAction
+	var moveOwnerIdx int
+
+	/* check if rolled dices is others' true or side dice */
+	isOthersTOS, tos, otherPlayerTOSIdx := isOtherPlayersTrueOrSide(diceOwnerIdx, rolledDices, dicesInfo, match)
+
+	/* check if rolled dices is true or side hit */
+	isHit, hitType := isTrueOrSideHit(rolledDices, match)
+
+	if isOthersTOS {
+		/* prioritize other's TrueSideDice */
+		moveOwnerIdx = otherPlayerTOSIdx
+		match.MoveOwner = match.Players[otherPlayerTOSIdx].PlayerID
+		match.MoveTimes = 1
+
+		if tos == "true" {
+			match.Players[diceOwnerIdx].Points -= 3
+			match.Players[otherPlayerTOSIdx].Points += 3 
+		} else if tos == "side" {
+			match.Players[diceOwnerIdx].Points -= 2
+			match.Players[otherPlayerTOSIdx].Points += 2
+		}
+
+		update = rollDicesTwoPlayersUpdate {
+			UpdateOf: rollDices,
+			PlayerOneID: match.Players[diceOwnerIdx].PlayerID,
+			PointsOne: match.Players[diceOwnerIdx].Points,
+			PlayerTwoID: match.Players[otherPlayerTOSIdx].PlayerID,
+			PointsTwo: match.Players[otherPlayerTOSIdx].Points,
+			Dices: dicesInfo,
+		}
+		
+	} else if isHit {
+
+		if match.TrueSideHits < 2 {
+			lastPlayerIdx := (match.Round - 1) % len(match.Players)
+
+			/* set move owner to the last player and move times to 1 */
+			moveOwnerIdx = lastPlayerIdx
+			match.MoveOwner = match.Players[lastPlayerIdx].PlayerID
+			match.MoveTimes = 1
+
+			/* dice owner remain the same, and get another chance for rolling dices after last player's move */
+			match.DiceTimes = 1
+			/* increment TrueSideHits by 1 */
+			match.TrueSideHits++
+
+			/* decrement dice owner's points by 3 or 2 */
+			if hitType == "true" {
+				match.Players[diceOwnerIdx].Points -= 3
+			} else if hitType == "side" {
+				match.Players[diceOwnerIdx].Points -= 2
+			}
+
+		} else {
+			/* set move owner to dice owner because TrueSideHits happens 3 times */
+			moveOwnerIdx = diceOwnerIdx
+			match.MoveOwner = match.DiceOwner
+			match.MoveTimes = 1
+
+			match.TrueSideHits++
+
+			/* decrement dice owner's points by 6 or 4 */
+			if hitType == "true" {
+				match.Players[diceOwnerIdx].Points -= 6
+			} else if hitType == "side" {
+				match.Players[diceOwnerIdx].Points -= 4
+			}
+		}
+
+		update = rollDicesUpdate{
+			UpdateOf: rollDices,
+			PlayerID: match.DiceOwner,
+			Points: match.Players[diceOwnerIdx].Points,
+			Dices: dicesInfo,
+		}
+	}
+
+	moveOwnerAllHorsesOnBoard := checkAllHorsesOnBoard(match.Players[moveOwnerIdx].HorsePieces)
+
+	if moveOwnerAllHorsesOnBoard {
+
+	} else {
+
+	}
 
 
-	
-
-
-	
-	
-
-	
-
-	return handlePayload{}, nil
+	return handlePayload{Update: update, Next: next}
 }
 
 /* ----- End: Handlers for Three Types of Cai ----- */
@@ -133,133 +302,6 @@ func checkAllHorsesOnBoard(horsePieces [20]models.HorseState) bool {
 	return horsesAllOnBoard
 }
 
-/* Place Horses Rules
-   1. the starting point is the first cell
-   2. when the cell is not accessible, player should finish the left steps by turning back
-   3. If the cell is accessible and the pieces inside are own pieces, then they can be piled 
-      together, and no further steps with an extra DiceTimes.
-      If the cell is accessible and the pieces inside are not own pieces, then attack the horses 
-	  and occupy the cell, and no further steps with an extra DiceTimes and correspongding reward points
-   4. If the final position is the empty nests(excluding 起点, 终点, and 飞龙院) with no other players' 
-      horse pieces, get one reward point.
-   5. cannot enter or pass nests(excluding 起点, 终点, and 飞龙院) that have other players' horse pieces
-*/
-func shangCaiPlaceHorses(match *models.GameState, currPlayerIdx int, dicesInfo DicesInfo) (moveHorses, AttackedHorses) {
-	var mh moveHorses
-	var ah AttackedHorses
-
-	/* compute the amount of horse pieces to place */
-	horsesToPlaceNum := dicesInfo.N
-	if slices.Contains(match.Players[currPlayerIdx].SideDice, match.CurrDice) {
-		horsesToPlaceNum += 2
-	}
-
-	/* find the exact horse pieces to place (<= horsesToPlaceNum) */
-	horsesToPlace := make([]int, 0, horsesToPlaceNum)
-	horsesAdded := 0
-	for i, hp := range match.Players[currPlayerIdx].HorsePieces {
-		if !hp.OnBoard && horsesAdded < horsesToPlaceNum {
-			horsesToPlace = append(horsesToPlace, i)
-			horsesAdded++
-		}
-		if horsesAdded == horsesToPlaceNum {
-			break
-		}
-	}
-
-	/* compute the final position of placed horse pieces */
-	finalPosition := -1
-	pte := 0 // Position To Enter
-	direction := 1
-	for i := 0; i < dicesInfo.M; i++ {
-		if match.Board[pte].CurrOwner == uuid.Nil || len(match.Board[pte].HorsePieces) == 0 {
-			finalPosition = pte
-			pte += direction
-			if pte == -1 && direction == -1{
-				pte = 1
-				direction = -direction
-			}
-		} else {
-			if match.Board[pte].CurrOwner == match.Players[currPlayerIdx].PlayerID {
-				finalPosition = pte
-				match.DiceTimes++
-				break
-			} else {
-				/* check if is a nest that has owner now */
-				if _, ok := nests[pte]; ok {
-					direction = -direction
-					pte += direction
-					continue
-				}
-				if len(match.Board[pte].HorsePieces) > len(horsesToPlace) {
-					direction = -direction
-					pte += direction
-				} else {
-					finalPosition = pte
-					ah = attackHorses(finalPosition, match.Board[finalPosition].CurrOwner, match.Board[finalPosition].HorsePieces, match)
-					if len(ah.HorsePieces) >= 20 {
-						match.Players[currPlayerIdx].Points += 50
-					} else {
-						match.Players[currPlayerIdx].Points += len(ah.HorsePieces)
-					}
-					match.DiceTimes++
-					break
-				}
-			}
-		}
-	}
-
-	/* update the information for the player's horse pieces */
-	for _, hpIdx := range horsesToPlace {
-		match.Players[currPlayerIdx].HorsePieces[hpIdx].OnBoard = true
-		match.Players[currPlayerIdx].HorsePieces[hpIdx].Position = finalPosition
-	}
-	mh = moveHorses{
-		PlayerID: match.Players[currPlayerIdx].PlayerID,
-		HorsePieces: horsesToPlace,
-		Steps: dicesInfo.M,
-		FinalPosition: finalPosition,
-	}
-
-	/* update Board Cell at finalPosition, if the starting cell has no owners */
-	if finalPosition != 0 {
-		match.Board[finalPosition].CurrOwner = match.Players[currPlayerIdx].PlayerID
-		match.Board[finalPosition].HorsePieces = horsesToPlace
-	}
-	
-
-	/* update Points if finalPosition is a nest */
-	if _, ok := nests[finalPosition]; ok {
-		match.Players[currPlayerIdx].Points++
-	}
-
-	return mh, ah
-}
-
-/* potential errors:
-   1. player does not existed
-*/
-func attackHorses(cellPos int, attackedPlayerID uuid.UUID, attackedHorsePieces []int, match *models.GameState) AttackedHorses {
-	playerIdx := -1
-	for i, p := range match.Players {
-		if p.PlayerID == attackedPlayerID {
-			playerIdx = i
-			break
-		}
-	}
-	
-	for _, hpIdx := range attackedHorsePieces {
-		match.Players[playerIdx].HorsePieces[hpIdx] = models.HorseState{}
-	}
-
-	match.Board[cellPos] = models.Cell{}
-
-	return AttackedHorses{
-		PlayerID: attackedPlayerID,
-		HorsePieces: attackedHorsePieces,
-	}
-}
-
 
 func getRolledDicesInfo(payload json.RawMessage) ([3]int, DicesInfo, error) {
 	var rolledDices [3]int
@@ -274,3 +316,50 @@ func getRolledDicesInfo(payload json.RawMessage) ([3]int, DicesInfo, error) {
 	return rolledDices, dicesInfo, nil
 }
 
+func getPlayerIndex(playerID uuid.UUID, match *models.GameState) (int, error) {
+	for i, p := range match.Players {
+		if playerID == p.PlayerID {
+			return i, nil
+		}
+	}
+
+	return -1, fmt.Errorf("Player %s does not exist", playerID)
+}
+
+
+func isOtherPlayersTrueOrSide(diceOwnerIdx int, rolledDices [3]int, dicesInfo DicesInfo, match *models.GameState) (bool, string, int) {
+	for i, p := range match.Players {
+		if i == diceOwnerIdx {
+			continue
+		}
+		if p.DiceM != 0 && dicesInfo.M == p.DiceM {
+			if rolledDices == p.TrueDice {
+				return true, "true", i
+			} else {
+				return true, "side", i
+			}
+		}
+	}
+	return false, "", -1
+}
+
+func isTrueOrSideHit(rolledDices [3]int, match *models.GameState) (bool, string) {
+	lastDiceOwnerIdx := (match.Round - 1) % len(match.Players)
+	if lastDiceOwnerIdx < 0 {
+		return false, ""
+	}
+
+	lastDices := match.Players[lastDiceOwnerIdx].LatestDice 
+
+	if rolledDices == lastDices {
+		return true, "true"
+	}
+
+	for _, sd := range TrueSideDices[lastDices] {
+		if rolledDices == sd {
+			return true, "side"
+		}
+	}
+	
+	return false, ""
+}

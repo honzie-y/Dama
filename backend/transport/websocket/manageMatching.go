@@ -40,9 +40,11 @@ func findMatches(players []JoinPlayer, level string, size int) []models.GameStat
 				Username: player.Username,
 				HorsePieces: [20]models.HorseState{},
 				Points: 0,
+				LatestDice: [3]int{},
+				DiceM: 0,
 				TrueDice: [3]int{},
 				SideDice: make([][3]int, 0),
-				Connected: false,
+				Connected: true,
 			})
 		}
 		matches = append(matches, models.GameState{
@@ -52,9 +54,11 @@ func findMatches(players []JoinPlayer, level string, size int) []models.GameStat
 			TotalCoins: size * levelCoinsMap[level],
 			Bot: false,
 			Players: playersInMatch,
+			MoveOwner: uuid.Nil,
+			MoveTimes: 0,
 			DiceOwner: playersInMatch[0].PlayerID,
-			CurrDice: [3]int{},
 			DiceTimes: 1,
+			TrueSideHits: 0,
 			Round: 0,
 			Board: [91]models.Cell{},
 			Status: "active",
