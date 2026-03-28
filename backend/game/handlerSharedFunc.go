@@ -38,6 +38,13 @@ func getGameState(ctx context.Context, gameID uuid.UUID, store *redis.Client) (m
 	return match, nil
 }
 
+func saveGameState(ctx context.Context, gameID uuid.UUID, match models.GameState, store *redis.Client) (error) {
+	matchJSON, err := json.Marshal(match)
+	if err != nil {
+		return err
+	}
+	return store.Set(ctx, gameKey(gameID), matchJSON, 0).Err()
+}
 
 func gameKey(gameID uuid.UUID) string {
 	return fmt.Sprintf("game:%s", gameID)

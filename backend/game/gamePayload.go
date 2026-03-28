@@ -8,8 +8,15 @@ type GameAction string
 
 const (
 	rollDices GameAction = "roll_dices"
+	rollDicesTwoPlayers GameAction = "roll_dices_two_players"
 	placeHorses GameAction = "place_horses"
 	chooseHorsesToWalk GameAction = "choose_horses_to_walk"
+)
+
+const (
+	rollDicesUpdateType string = "roll_dices_update"
+	placeHorsesUpdateType string = "place_horses_update"
+	walkHorsesUpdateType string = "walk_horses_update"
 )
 
 type handlePayload struct {

@@ -56,6 +56,7 @@ func findMatches(players []JoinPlayer, level string, size int) []models.GameStat
 			Players: playersInMatch,
 			MoveOwner: uuid.Nil,
 			MoveTimes: 0,
+			MoveHorses: 0,
 			DiceOwner: playersInMatch[0].PlayerID,
 			DiceTimes: 1,
 			TrueSideHits: 0,

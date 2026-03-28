@@ -34,6 +34,7 @@ type GameState struct {
 	Players []PlayerState `json:"players"`
 	MoveOwner uuid.UUID `json:"move_owner"`
 	MoveTimes int `json:"move_times"`  // track two actions - walk horses and place horses 
+	MoveHorses int `json:"move_horses"` // track the amount of horses that can be placed
 	DiceOwner uuid.UUID `json:"dice_owner"`// Priority: action times > dice times
 	DiceTimes int `json:"dice_times"` // track roll dices
 	TrueSideHits int `json:"true_side_hits"`
