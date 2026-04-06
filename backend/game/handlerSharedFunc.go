@@ -49,3 +49,24 @@ func saveGameState(ctx context.Context, gameID uuid.UUID, match models.GameState
 func gameKey(gameID uuid.UUID) string {
 	return fmt.Sprintf("game:%s", gameID)
 }
+
+func getPlayerIndex(playerID uuid.UUID, match *models.GameState) (int, error) {
+	for i, p := range match.Players {
+		if playerID == p.PlayerID {
+			return i, nil
+		}
+	}
+
+	return -1, fmt.Errorf("Player %s does not exist", playerID)
+}
+
+func checkAllHorsesOnBoard(horsePieces [20]models.HorseState) bool {
+	horsesAllOnBoard := true
+	for _, hp := range horsePieces {
+		if hp.OnBoard == false {
+			horsesAllOnBoard = false
+			break
+		}
+	}
+	return horsesAllOnBoard
+}
