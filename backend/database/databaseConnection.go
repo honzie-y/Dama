@@ -9,7 +9,7 @@ import (
 	"gorm.io/gorm"
 )
 
-func Connect() *gorm.DB {
+func ConnectDB() *gorm.DB {
 	
 	err := godotenv.Load(".env")
 

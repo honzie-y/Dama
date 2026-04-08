@@ -13,13 +13,14 @@ type IncomingMessage struct {
 	Payload json.RawMessage `json:"payload"`
 }
 
-type ErrorMessage struct {
+type ErrorInfo struct {
 	Code int `json:"code"`
 	Message string `json:"message"`
 }
 
-type GenericUpdateMessage struct {
+type UpdateMessage struct {
 	GameID uuid.UUID `json:"game_id"`
 	Type string `json:"type"`
-	Payload json.RawMessage `json:"payload"`
+	Payload any `json:"payload,omitempty"`
+	Error *ErrorInfo `json:"error,omitempty"`
 }

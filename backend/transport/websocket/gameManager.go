@@ -53,7 +53,7 @@ func (gm *GameManager) Start(ctx context.Context) {
 						if err != nil || success {
 							log.Printf("Error in removing assigned players in match %s", match.GameID)
 							continue
-						} 
+						}
 						err = gm.saveNewMatch(ctx, match)
 						if err != nil {
 							log.Printf("Error in saving the new match %s", match.GameID)
@@ -77,7 +77,7 @@ func (gm *GameManager) Start(ctx context.Context) {
 }
 
 func (gm *GameManager) sendError(playerID uuid.UUID, code int, errMessage string) {
-	message := models.ErrorMessage{
+	message := models.ErrorInfo{
 		Code: code,
 		Message: errMessage,
 	}

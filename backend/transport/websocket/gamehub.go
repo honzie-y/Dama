@@ -35,7 +35,7 @@ func (h *GameHub) Run() {
 	defer func() {
 		h.mu.Lock()
 		for _, client := range h.Clients {
-			close(client.send)
+			close(client.done)
 		}
 		h.Clients = nil
 		h.mu.Unlock()
@@ -90,23 +90,21 @@ func (h *GameHub) HandleMessage(client *Client, raw []byte) {
 	
 }
 
-func (h *GameHub) BroadcastJSON(msgType string, payload interface{}) {
-	data, _ := json.Marshal(payload)
-	msg, _ := json.Marshal(models.GenericUpdateMessage{
+func (h *GameHub) BroadcastJSON(msgType string, payload any) {
+	msg, _ := json.Marshal(models.UpdateMessage{
 		GameID: h.gameID,
 		Type: msgType,
-		Payload: data,
+		Payload: payload,
 	})
 
 	h.Broadcast <- msg
 }
 
-func (h *GameHub) SendToClient(client *Client, msgType string, payload interface{}) {
-	data, _ := json.Marshal(payload)
-	msg, _ := json.Marshal(models.GenericUpdateMessage{
+func (h *GameHub) SendToClient(client *Client, msgType string, payload any) {
+	msg, _ := json.Marshal(models.UpdateMessage{
 		GameID: h.gameID,
 		Type: msgType,
-		Payload: data,
+		Payload: payload,
 	})
 	select {
 	case client.send <- msg:
@@ -116,16 +114,22 @@ func (h *GameHub) SendToClient(client *Client, msgType string, payload interface
 }
 
 func (h *GameHub) SendError(client *Client, code int, message string) {
-	h.SendToClient(client, "ERROR", models.ErrorMessage{
-		Code: code,
-		Message: message,
+	msg, _ := json.Marshal(models.UpdateMessage{
+		GameID: h.gameID,
+		Type: "error",
+		Error: &models.ErrorInfo{
+			Code: code,
+			Message: message,
+		},
 	})
+	select {
+	case client.send <- msg:
+	default:
+		// buffer full
+	}
 }
 
 // TO DO: Need a function on game end probably
 func (h *GameHub) Shutdown() {
-	for _, client := range h.Clients {
-		client.close()
-	}
 	close(h.stop)
 }

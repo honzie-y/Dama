@@ -93,11 +93,6 @@ func (c *Client) writePump() {
 	}
 }
 
-func (c *Client) close() {
-	close(c.done)
-	c.conn.Close()
-}
-
 func ServeUserWs(c *gin.Context, userID uuid.UUID) {
 	conn, err := upgrader.Upgrade(c.Writer, c.Request, nil)
 	if err != nil {

@@ -2,7 +2,6 @@ package game
 
 import (
 	"context"
-	"encoding/json"
 	"time"
 
 	"github.com/google/uuid"
@@ -23,7 +22,7 @@ type PlaceHorsesHandler struct{}
       horse pieces, get one reward point.
    5. cannot enter or pass nests(excluding 起点, 终点, and 飞龙院) that have other players' horse pieces
 */
-func (h *PlaceHorsesHandler) Handle(message models.IncomingMessage, store *redis.Client) (models.GenericUpdateMessage) {
+func (h *PlaceHorsesHandler) Handle(message models.IncomingMessage, store *redis.Client) (models.UpdateMessage) {
 	var payload handlePayload
 
 	var ctx, cancel = context.WithTimeout(context.Background(), time.Second * 30)
@@ -64,12 +63,15 @@ func (h *PlaceHorsesHandler) Handle(message models.IncomingMessage, store *redis
 	/* place horses and attack horses(if applicable), update state */
 	placesHorses, attackedHorses := placeMoveOwnerHorses(moveOwnerIdx, horsesToPlace, &match)
 
+	match.UpdateVer++
+
 	update := placeHorsesUpdate{
 		UpdateOf: placeHorses,
 		PlayerID: match.MoveOwner,
 		Points: match.Players[moveOwnerIdx].Points,
 		PlaceHorses: placesHorses,
 		AttackedHorses: attackedHorses,
+		UpdateVer: match.UpdateVer,
 	}
 
 	// NEXT ACTION PART
@@ -116,15 +118,11 @@ func (h *PlaceHorsesHandler) Handle(message models.IncomingMessage, store *redis
 		return sendError(message.GameID, 1011, err.Error())
 	}
 
-	payloadJSON, err := json.Marshal(payload)
-	if err != nil {
-		return sendError(message.GameID, 1011, err.Error())
-	}
 
-	return models.GenericUpdateMessage{
+	return models.UpdateMessage{
 		GameID: message.GameID,
 		Type: placeHorsesUpdateType,
-		Payload: payloadJSON,
+		Payload: payload,
 	}
 
 }
@@ -212,7 +210,7 @@ func placeMoveOwnerHorses(moveOwnerIdx int, horsesToPlace []int, match *models.G
 			match.Players[moveOwnerIdx].Points += len(attackedHorsePieces)
 		} else {
 			match.Players[moveOwnerIdx].Points += 50
-		}		
+		}
 	}
 
 	for _, hpIdx := range horsesToPlace {

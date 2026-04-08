@@ -7,17 +7,16 @@ import (
 )
 
 // Game Records for persistent storage in database
-type Game struct {
+type GameRecord struct {
 	GameID uuid.UUID `json:"game_id" gorm:"column:game_id;type:uuid;not null;primaryKey;unique;default:gen_random_uuid()"`
 	GameLevel string `json:"game_level" gorm:"column:game_level;not null"`
 	GameSize int `json:"game_size" gorm:"column:game_size;not null"`
 	Bot bool `json:"bot" gorm:"column:bot;not null"`
-	Status string `json:"status" gorm:"column:status;not null"`
 	Winner uuid.UUID `json:"winner" gorm:"column:winner"`
-	CreatedAt time.Time `json:"created_at" gorm:"column:created_at;not null"`
+	CreatedAt time.Time `json:"created_at" gorm:"column:created_at;not null;autoCreateTime"`
 }
 
-type GamePlayer struct {
+type GamePlayerRecord struct {
 	GameID uuid.UUID `json:"game_id" gorm:"column:game_id;not null"`
 	PlayerID uuid.UUID `json:"player_id" gorm:"column:player_id;not null"`
 	Points int `json:"points" gorm:"column:points;not null"`
@@ -30,7 +29,6 @@ type GameState struct {
 	GameLevel string `json:"game_level"`
 	GameSize int `json:"game_size"`
 	TotalCoins int `json:"total_coins"`
-	FinalCoins []FinalCoins `json:"final_coins"`
 	Bot bool `json:"bot"`
 	Players []PlayerState `json:"players"`
 	MoveOwner uuid.UUID `json:"move_owner"`
@@ -47,6 +45,7 @@ type GameState struct {
 	Board [91]Cell `json:"board"`
 	Status string `json:"status"`
 	UpdatedAt time.Time `json:"updated_at"`
+	UpdateVer int `json:"update_ver"`
 }
 
 type PlayerState struct {
@@ -54,6 +53,7 @@ type PlayerState struct {
 	Username string `json:"username"`
 	HorsePieces [20]HorseState `json:"horse_pieces"`
 	Points int `json:"points"`
+	GainedCoins int `json:"gained_coins"`
 	LatestDice [3]int `json:"latest_dice"`
 	DiceM int `json:"dice_m"` // track the M of true side dice of the player
 	TrueDice [3]int `json:"true_dice"`
@@ -70,11 +70,6 @@ type HorseState struct {
 type Cell struct {
 	CurrOwner uuid.UUID `json:"curr_owner"`
 	HorsePieces []int `json:"horse_pieces"`
-}
-
-type FinalCoins struct {
-	PlayerID uuid.UUID `json:"player_id"`
-	Coins int `json:"coins"`
 }
 
 

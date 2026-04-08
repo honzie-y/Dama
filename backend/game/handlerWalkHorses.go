@@ -44,7 +44,7 @@ type WalkHorsesHandler struct {}
    100 points - other scenarios to reach destination
 */
 
-func (h *WalkHorsesHandler) Handle(message models.IncomingMessage, store *redis.Client) (models.GenericUpdateMessage) {
+func (h *WalkHorsesHandler) Handle(message models.IncomingMessage, store *redis.Client) (models.UpdateMessage) {
 	var payload handlePayload
 
 	var ctx, cancel = context.WithTimeout(context.Background(), time.Second * 30)
@@ -113,12 +113,15 @@ func (h *WalkHorsesHandler) Handle(message models.IncomingMessage, store *redis.
 		}
 	}
 
+	match.UpdateVer++
+
 	update := walkHorsesUpdate{
 		UpdateOf: chooseHorsesToWalk,
 		PlayerID: match.MoveOwner,
 		Points: match.Players[moveOwnerIdx].Points,
 		WalkHorses: moveHorses,
 		AttackedHorses: attackedHorses,
+		UpdateVer: match.UpdateVer,
 	}
 
 	// NEXT ACTION PART
@@ -165,23 +168,18 @@ func (h *WalkHorsesHandler) Handle(message models.IncomingMessage, store *redis.
 		return sendError(message.GameID, 1011, err.Error())
 	}
 
-	payloadJSON, err := json.Marshal(payload)
-	if err != nil {
-		return sendError(message.GameID, 1011, err.Error())
-	}
-
 	if moveOwnerWins {
-		return models.GenericUpdateMessage{
+		return models.UpdateMessage{
 			GameID: message.GameID,
 			Type: hasWinnerUpdateType,
-			Payload: payloadJSON,
+			Payload: payload,
 		}
 	}
 
-	return models.GenericUpdateMessage{
+	return models.UpdateMessage{
 		GameID: message.GameID,
 		Type: walkHorsesUpdateType,
-		Payload: payloadJSON,
+		Payload: payload,
 	}
 }
 
@@ -238,7 +236,8 @@ func walkMoveOwnerHorses(moveOwnerIdx, diceOwnerIdx int, chosenHorses []int, mat
 		}
 
 		if match.Board[cellToEnter].CurrOwner == uuid.Nil {
-			if cellToEnter == flyNest {
+			switch cellToEnter {
+			case flyNest:
 				/* when the next cell is 飞龙院 */
 				if chosenHorsesNum == 20 && (match.MoveMotive == guiCaiBySelf || match.MoveMotive == trueDiceBySelf || match.MoveMotive == trueDiceByOther) {
 					currPos = cellToEnter
@@ -247,7 +246,7 @@ func walkMoveOwnerHorses(moveOwnerIdx, diceOwnerIdx int, chosenHorses []int, mat
 					direction = -direction
 					cellToEnter += direction
 				}
-			} else if cellToEnter == hggNest {
+			case hggNest:
 				/* when the next cell is 函谷关 */
 				if match.HGGFirstPasser == uuid.Nil {
 					if chosenHorsesNum >= 10 {
@@ -263,7 +262,7 @@ func walkMoveOwnerHorses(moveOwnerIdx, diceOwnerIdx int, chosenHorses []int, mat
 					currPos = cellToEnter
 					cellToEnter += direction
 				}
-			} else {
+			default:
 				/* when the next cell is empty and not a special cell */
 				currPos = cellToEnter
 				cellToEnter += direction
@@ -394,7 +393,7 @@ func doesMoveOwnerWin(moveOwnerIdx int, match *models.GameState) bool {
    the player with the lowest point will be the baseline and get 0 coins.
    other players's point will be re-calculate based on this baseline.
 */
-func calculatePlayersFinalCoins(match *models.GameState) []models.FinalCoins {
+func calculatePlayersFinalCoins(match *models.GameState) []FinalCoins {
 	minPoint := match.Players[0].Points
 	maxPoint := match.Players[0].Points
 	maxPointPlayerIdx := 0
@@ -413,22 +412,23 @@ func calculatePlayersFinalCoins(match *models.GameState) []models.FinalCoins {
 	/* recaculate the total points */
 	totalPoints -= playersNum * minPoint
 	
-	playersFinalCoins := make([]models.FinalCoins, 0, playersNum)
+	playersFinalCoins := make([]FinalCoins, 0, playersNum)
 	distributedCoins := 0
 	
-	for _, player := range match.Players {
+	for i, player := range match.Players {
 		var gainedCoins int = (player.Points - minPoint) / totalPoints * match.TotalCoins
-		playersFinalCoins = append(playersFinalCoins, models.FinalCoins{
+		playersFinalCoins = append(playersFinalCoins, FinalCoins{
 			PlayerID: player.PlayerID,
 			Coins: gainedCoins,
 		})
+		/* update players gained coins */
+		match.Players[i].GainedCoins = gainedCoins
 		distributedCoins += gainedCoins
 	}
 
 	/* add the left coins to the player with max point */
 	leftCoins := match.TotalCoins - distributedCoins
-	playersFinalCoins[maxPointPlayerIdx].Coins += leftCoins
+	match.Players[maxPointPlayerIdx].GainedCoins += leftCoins
 
-	match.FinalCoins = playersFinalCoins
 	return playersFinalCoins
 }

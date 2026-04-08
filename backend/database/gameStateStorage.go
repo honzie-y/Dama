@@ -1,21 +1,19 @@
 package database
 
 import (
-	"github.com/google/uuid"
+	"log"
+
+	"github.com/joho/godotenv"
 	"github.com/redis/go-redis/v9"
 )
 
-type RedisGameStateStorage struct {
-	StateStorage *redis.Client
-	// use redis hash do deal with data
-}
-
-func NewRedisGameStateStorage(redisClient *redis.Client) *RedisGameStateStorage {
-	return &RedisGameStateStorage{
-		StateStorage: redisClient,
-	}
-}
-
-func (r *RedisGameStateStorage) GetState(gameID uuid.UUID) () {
+func ConnectStore() *redis.Client {
 	
+	err := godotenv.Load(".env")
+
+	if err != nil {
+		log.Println("Warning: unable to load .env file")
+	}
+
+	return nil
 }

@@ -18,7 +18,7 @@ type RollDiceHandler struct {}
 /* check action times first, then dice times */
 /* Later: remember to parse the IncomingMessage early in the middleware */
 
-func (h *RollDiceHandler) Handle(message models.IncomingMessage, store *redis.Client) (models.GenericUpdateMessage) {
+func (h *RollDiceHandler) Handle(message models.IncomingMessage, store *redis.Client) (models.UpdateMessage) {
 	var payload handlePayload
 
 	var ctx, cancel = context.WithTimeout(context.Background(), time.Second*30)
@@ -74,15 +74,10 @@ func (h *RollDiceHandler) Handle(message models.IncomingMessage, store *redis.Cl
 		return sendError(message.GameID, 1011, err.Error())
 	}
 
-	payloadJSON, err :=  json.Marshal(payload)
-	if err != nil {
-		return sendError(message.GameID, 1011, err.Error())
-	}
-
-	return models.GenericUpdateMessage{
+	return models.UpdateMessage{
 		GameID: message.GameID,
 		Type: rollDicesUpdateType,
-		Payload: payloadJSON,
+		Payload: payload,
 	}
 }
 
@@ -128,11 +123,14 @@ func handleShangCai(diceOwnerIdx int, rolledDices rolledDices, match *models.Gam
 	/* check if all the horse pieces are on the board */
 	allHorsesOnBoard := checkAllHorsesOnBoard(match.Players[diceOwnerIdx].HorsePieces)
 
+	match.UpdateVer++
+
 	update = rollDicesUpdate{
 		UpdateOf: rollDices,
 		PlayerID: match.DiceOwner,
 		Points: match.Players[diceOwnerIdx].Points,
 		DicesInfo: rolledDices.DicesInfo,
+		UpdateVer: match.UpdateVer,
 	}
 
 	if allHorsesOnBoard {
@@ -181,11 +179,13 @@ func handleFaCai(diceOwnerIdx int, rolledDices rolledDices, match *models.GameSt
 
 	nextPlayerAllHorsesOnBoard := checkAllHorsesOnBoard(match.Players[nextPlayerIdx].HorsePieces)
 
+	match.UpdateVer++
 	update = rollDicesUpdate{
 		UpdateOf: rollDices,
 		PlayerID: match.DiceOwner,
 		Points: match.Players[diceOwnerIdx].Points,
 		DicesInfo: rolledDices.DicesInfo,
+		UpdateVer: match.UpdateVer,
 	}
 
 	if nextPlayerAllHorsesOnBoard {
@@ -246,6 +246,8 @@ func handleSanCai(diceOwnerIdx int, rolledDices rolledDices, match *models.GameS
 		match.Players[diceOwnerIdx].SideDice = TrueSideDices[rolledDices.Dices]
 	}
 
+	match.UpdateVer++
+
 	if isDiceOwnerTOS {
 		/* priority 1: dice owner's TrueSideDice */
 		moveOwnerIdx = diceOwnerIdx
@@ -267,6 +269,7 @@ func handleSanCai(diceOwnerIdx int, rolledDices rolledDices, match *models.GameS
 			PlayerID: match.DiceOwner,
 			Points: match.Players[diceOwnerIdx].Points,
 			DicesInfo: rolledDices.DicesInfo,
+			UpdateVer: match.UpdateVer,
 		}
 	} else if isOthersTOS {
 		/* priority 2: other's TrueSideDice */
@@ -293,6 +296,7 @@ func handleSanCai(diceOwnerIdx int, rolledDices rolledDices, match *models.GameS
 			PlayerTwoID: match.Players[otherPlayerTOSIdx].PlayerID,
 			PointsTwo: match.Players[otherPlayerTOSIdx].Points,
 			DicesInfo: rolledDices.DicesInfo,
+			UpdateVer: match.UpdateVer,
 		}
 	} else if isHit {
 		/* priority 3: is true or side hit */
@@ -344,6 +348,7 @@ func handleSanCai(diceOwnerIdx int, rolledDices rolledDices, match *models.GameS
 			PlayerID: match.DiceOwner,
 			Points: match.Players[diceOwnerIdx].Points,
 			DicesInfo: rolledDices.DicesInfo,
+			UpdateVer: match.UpdateVer,
 		}
 	} else {
 		/* the action for diceOwner first setting their own true dice and side dice */
@@ -360,6 +365,7 @@ func handleSanCai(diceOwnerIdx int, rolledDices rolledDices, match *models.GameS
 			PlayerID: match.DiceOwner,
 			Points: match.Players[diceOwnerIdx].Points,
 			DicesInfo: rolledDices.DicesInfo,
+			UpdateVer: match.UpdateVer,
 		}
 	}
 	

@@ -16,13 +16,23 @@ var (
 )
 
 // handler for error message generation
-func sendError(gameID uuid.UUID, code int, message string) (models.GenericUpdateMessage) {
-	payload := models.ErrorMessage{
-		Code: code,
-		Message: message,
+func sendError(gameID uuid.UUID, code int, message string) (models.UpdateMessage) {
+	if code == 1011 {
+		return models.UpdateMessage{
+			GameID: gameID, Type: "corrupt", 
+			Error: &models.ErrorInfo{
+				Code: code,
+				Message: message,
+			}}
 	}
-	payloadJSON, _ := json.Marshal(payload)
-	return models.GenericUpdateMessage{GameID: gameID, Type: "ERROR", Payload: payloadJSON}
+	return models.UpdateMessage{
+		GameID: gameID, 
+		Type: "error",
+		Error: &models.ErrorInfo{
+			Code: code,
+			Message: message,
+		},
+	}
 }
 
 func getGameState(ctx context.Context, gameID uuid.UUID, store *redis.Client) (models.GameState, error) {

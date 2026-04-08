@@ -2,7 +2,6 @@ package game
 
 import (
 	"github.com/google/uuid"
-	"github.com/honzie-y/horse-coin/backend/models"
 )
 
 type GameAction string
@@ -16,37 +15,45 @@ const (
 	win GameAction = "win"
 )
 
-/* type for generic update messages */
+/* type for update messages */
 const (
 	rollDicesUpdateType string = "roll_dices_update"
 	placeHorsesUpdateType string = "place_horses_update"
 	walkHorsesUpdateType string = "walk_horses_update"
 	hasWinnerUpdateType string = "has_winner_update"
+	// "corrupt"
+	// "error"
 )
+
+// explanation to players for dices
+const (
+	
+)
+
 
 // for move motive
 const (
 	guiCaiBySelf string = "gui_cai_by_self"
-	trueDiceBySelf = "true_dice_by_self"
-	sideDiceBySelf = "side_dice_by_self"
-	trueDiceByOther = "true_dice_by_other"
-	sideDiceByOther = "side_dice_by_other"
-	faCaiByLast = "fa_cai_by_last"
-	trueHitByNext = "true_hit_by_next"
-	sideHitByNext = "side_hit_by_next"
-	normalMove = "normal_move"
+	trueDiceBySelf string = "true_dice_by_self"
+	sideDiceBySelf string = "side_dice_by_self"
+	trueDiceByOther string = "true_dice_by_other"
+	sideDiceByOther string = "side_dice_by_other"
+	faCaiByLast string = "fa_cai_by_last"
+	trueHitByNext string = "true_hit_by_next"
+	sideHitByNext string = "side_hit_by_next"
+	normalMove string = "normal_move"
 )
 
 const (
 	lxjNest int = 9
-	ymgNest = 18
-	qyjNest = 27
-	syjNest = 36
-	hggNest = 45
-	tpsNest = 54
-	tsjNest = 63
-	qjyNest = 72
-	flyNest = 81
+	ymgNest int = 18
+	qyjNest int = 27
+	syjNest int = 36
+	hggNest int = 45
+	tpsNest int = 54
+	tsjNest int = 63
+	qjyNest int = 72
+	flyNest int = 81
 )
 
 
@@ -67,11 +74,13 @@ type attackedHorses struct {
 	HorsePieces []int `json:"horses_pieces"`
 }
 
+// change
 type rollDicesUpdate struct {
 	UpdateOf GameAction `json:"update_of"`
 	PlayerID uuid.UUID `json:"player_id"`
 	Points int `json:"points"`
 	DicesInfo DicesInfo `json:"dices"`
+	UpdateVer int `json:"update_ver"`
 }
 
 type rollDicesTwoPlayersUpdate struct {
@@ -81,6 +90,7 @@ type rollDicesTwoPlayersUpdate struct {
 	PlayerTwoID uuid.UUID `json:"player_two_id"`
 	PointsTwo int `json:"points_two"`
 	DicesInfo DicesInfo `json:"dices_info"`
+	UpdateVer int `json:"update_ver"`
 }
 
 type placeHorsesUpdate struct {
@@ -89,6 +99,7 @@ type placeHorsesUpdate struct {
 	Points int `json:"points"`
 	PlaceHorses moveHorses `json:"place_horses"`
 	AttackedHorses attackedHorses `json:"attacked_horses"`
+	UpdateVer int `json:"update_ver"`
 }
 
 type walkHorsesUpdate struct {
@@ -97,6 +108,7 @@ type walkHorsesUpdate struct {
 	Points int `json:"points"`
 	WalkHorses moveHorses `json:"walk_horses"`
 	AttackedHorses attackedHorses `json:"attacked_horses"`
+	UpdateVer int `json:"update_ver"`
 }
 
 type nextAction struct {
@@ -105,8 +117,13 @@ type nextAction struct {
 }
 
 type winAction struct {
-	PlayersFinalCoins []models.FinalCoins `json:"players_final_coins"`
+	PlayersFinalCoins []FinalCoins `json:"players_final_coins"`
 	Action GameAction `json:"action"`
+}
+
+type FinalCoins struct {
+	PlayerID uuid.UUID `json:"player_id"`
+	Coins int `json:"coins"`
 }
 
 /* structs for incoming payload */

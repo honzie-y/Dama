@@ -40,6 +40,7 @@ func findMatches(players []JoinPlayer, level string, size int) []models.GameStat
 				Username: player.Username,
 				HorsePieces: [20]models.HorseState{},
 				Points: 0,
+				GainedCoins: 0,
 				LatestDice: [3]int{},
 				DiceM: 0,
 				TrueDice: [3]int{},
@@ -68,6 +69,7 @@ func findMatches(players []JoinPlayer, level string, size int) []models.GameStat
 			Board: [91]models.Cell{},
 			Status: "active",
 			UpdatedAt: time.Now(),
+			UpdateVer: 0,
 		})
 	}
 	return matches

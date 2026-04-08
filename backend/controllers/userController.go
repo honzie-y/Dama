@@ -83,7 +83,7 @@ func RegisterUser(db *gorm.DB) gin.HandlerFunc {
 			return
 		}
 
-		var ctx, cancel = context.WithTimeout(c, time.Second*100)
+		var ctx, cancel = context.WithTimeout(c, time.Second*60)
 		defer cancel()
 
 		var count int64
@@ -122,7 +122,7 @@ func LoginUser(db *gorm.DB) gin.HandlerFunc {
 			return
 		}
 
-		var ctx, cancel = context.WithTimeout(c, 100*time.Second)
+		var ctx, cancel = context.WithTimeout(c, 60*time.Second)
 		defer cancel()
 
 		var foundUser models.User
@@ -189,8 +189,8 @@ func LogoutUser(db *gorm.DB) gin.HandlerFunc {
 			c.JSON(http.StatusUnauthorized, gin.H{"error": err.Error()})
 			return
 		}
-
-		fmt.Println("User ID from Logout request:", userID)
+		
+		log.Println("User ID from Logout request:", userID)
 
 		err = utils.ClearAllTokens(userID, db)
 		
@@ -225,19 +225,19 @@ func LogoutUser(db *gorm.DB) gin.HandlerFunc {
 
 func RefreshTokenHandler(db *gorm.DB) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		var ctx, cancel = context.WithTimeout(c, 100*time.Second)
+		var ctx, cancel = context.WithTimeout(c, 60*time.Second)
 		defer cancel()
 
 		refreshToken, err := c.Cookie("refresh_token")
 		
 		if err != nil {
-			fmt.Println("error", err.Error())
+			log.Println("error", err.Error())
 			c.JSON(http.StatusUnauthorized, gin.H{"error": "Unable to retrieve refresh token from cookie"})
 		}
 
 		claim, err := utils.ValidateRefreshToken(refreshToken)
 		if err != nil || claim == nil {
-			fmt.Println("error", err.Error())
+			log.Println("error", err.Error())
 			c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid or expired refresh token"})
 			return
 		}

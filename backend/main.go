@@ -49,7 +49,7 @@ func main() {
 	router.Use(cors.New(config))
 	router.Use(gin.Logger())
 
-	var db *gorm.DB = database.Connect()
+	var db *gorm.DB = database.ConnectDB()
 
 	postgresDB, err := db.DB()
 
