@@ -1,0 +1,57 @@
+.gameintro-main {
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 3rem;
+}
+
+.gameintro-title {
+  font-size: clamp(2rem, 10vw, 12rem);
+  font-family: 'Long Cang', cursive;
+  padding: 1rem;
+  align-self: end;
+}
+
+.gameintro-section{
+  display: flex;
+  flex-direction: column;
+  width: 95%;
+  /* display: none; */
+}
+
+.gameintro-subtitle {
+  font-size: 3rem;
+  font-family: 'Long Cang', cursive;
+}
+
+.gameintro-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  width: 50%;
+  height: fit-content;
+}
+
+.gameintro-song, .gameintro-qing {
+  align-self: flex-start;
+}
+
+.gameintro-ming {
+  align-self: flex-end;
+}
+
+.arrow-icon1, .arrow-icon3 {
+  width: clamp(3rem, 5vw, 5rem);
+  transform: rotateZ(45deg);
+  align-self: center;
+  mix-blend-mode: multiply;
+}
+
+.arrow-icon2 {
+  width: clamp(3rem, 5vw, 5rem);
+  transform: rotateZ(-45deg);
+  align-self: center;
+  mix-blend-mode: multiply;
+}

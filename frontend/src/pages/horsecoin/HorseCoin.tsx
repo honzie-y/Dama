@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import BackButton from "../../components/BackButton.tsx";
 import { useNavigate } from "react-router";
 import { notgamecoins, havejiangcoins, nojiangcoins, type DisplayedCoins } from "./horsecoin-image.ts";
+import './horse-coin.css';
 
 gsap.registerPlugin(ScrollTrigger);
 

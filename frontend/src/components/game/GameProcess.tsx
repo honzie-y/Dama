@@ -12,9 +12,9 @@ import { RigidBody } from "@react-three/rapier";
 
 
 export default function GameProcess() {
-    const [startGame, setStartGame] = useAtom(startGameAtom);
+    const [startGame, _] = useAtom(startGameAtom);
     const { nodes } = useGLTF('/models/Pavillion.glb') as any;
-    const pavillionRef = useRef<Mesh>(null);
+    const pavilionRef = useRef<Mesh>(null);
     const DISTANCE_THRESHOLD = -0.001;
         
     const [pavillionBaked, forestGround, chessBoard] = useTexture(
@@ -50,24 +50,25 @@ export default function GameProcess() {
 
     const startGameMove = (delta: number) => {
       if(!startGame) return;
-      if(!pavillionRef.current) return;
-      if(pavillionRef.current.rotation.y >= DISTANCE_THRESHOLD) {
-        pavillionRef.current.rotation.y = 0;
+      if(!pavilionRef.current) return;
+      if(pavilionRef.current.rotation.y >= DISTANCE_THRESHOLD) {
+        pavilionRef.current.rotation.y = 0;
         return;
       }
-      pavillionRef.current.rotation.y = MathUtils.lerp(pavillionRef.current.rotation.y, 0, 0.2 * delta * Math.PI);
+      pavilionRef.current.rotation.y = MathUtils.lerp(pavilionRef.current.rotation.y, 0, 0.2 * delta * Math.PI);
     }
 
     
-    useFrame((_, delta) => {
-      startGameMove(delta);
-    });
+    // useFrame((_, delta) => {
+    //   startGameMove(delta);
+    // });
 
     return (
     <group 
       position={[0, 0, -15]} 
       rotation={[0, -Math.PI * 0.3, 0]}
-      ref={pavillionRef}
+      // rotation={[0, 0, 0]}
+      ref={pavilionRef}
     >
       <mesh
         geometry={nodes.Pavilion.geometry}
@@ -83,10 +84,10 @@ export default function GameProcess() {
           <boxGeometry args={[3.6, 2.16, 0.04]}/>
         </mesh>
       </RigidBody>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.3, 0]}>
-        <circleGeometry args={[12, 64]}/>
+      {/* <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.3, 0]}>
+        <circleGeometry args={[8.5, 64]}/>
         <meshBasicMaterial map={forestGround}/>
-      </mesh>
+      </mesh> */}
       <ChessPieces />
       <Dice />
     </group>);

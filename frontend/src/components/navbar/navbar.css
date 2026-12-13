@@ -1,0 +1,89 @@
+.nav-page {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  text-decoration: none;
+  color: #5d491a;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+  cursor: pointer;
+  position: absolute;
+}
+
+.nav-page h2 {
+  font-family: 'Long Cang', cursive;
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+
+.nav-start-game {
+  left: 10px;
+  top: 10px;
+}
+
+.nav-game-rule {
+  right: 10px;
+  top: 10px;
+}
+
+.nav-coins {
+  left: 10px;
+  bottom: 10px;
+}
+
+.nav-history {
+  right: 10px;
+  bottom: 10px;
+}
+
+
+@keyframes jump {
+  0%{
+    transform: translateY(0) rotateZ(0deg);
+  }
+  50% {
+    transform: translateY(-0.25rem) rotateZ(5deg);
+  }
+  100% {
+    transform: translateY(0) rotateZ(0deg);
+  }
+}
+
+.nav-page:hover h2{
+  color: #e8c679;
+}
+
+.horse-icon {
+  aspect-ratio: 1 / 1;
+  width: clamp(2rem, 5vw, 4.5rem);
+}
+
+.nav-page:hover .horse-icon {
+  animation: jump 1s infinite;
+}
+
+.back-button {
+  display: flex;
+  position: absolute;
+  gap: 1rem;
+  top: 0.5rem;
+  left: 1rem;
+  cursor: pointer;
+  text-decoration: none;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+  z-index: 1;
+}
+
+.back-button p {
+  font-family: 'Long Cang', cursive;
+  font-size: 3rem;
+  color: black;
+}
+
+.back-button:hover p {
+  color: #e8c679;
+}
+
+.back-button:hover .horse-icon {
+  animation: jump 1s infinite;
+}

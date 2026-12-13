@@ -1,4 +1,4 @@
-import GameRules from "./GameRules";
+import GameRules from "./game-rule/GameRules";
 import GameProcess from "./GameProcess";
 
 export default function GameScene() {

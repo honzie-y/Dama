@@ -1,0 +1,150 @@
+.horsecoin-main {
+  position: relative;
+}
+
+.horsecoin-section-one {
+  width: 100vw;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4rem;
+  mix-blend-mode: multiply;
+}
+
+.horsecoin-title {
+  font-family: 'Long Cang', cursive;
+  font-size: clamp(3.2rem, 12vw, 12.8rem);
+  padding: 1rem;
+}
+
+.horsecoin-partone {
+  width: 95%;
+  height: auto;
+  display: flex;
+  gap: 4rem;
+  flex-direction: column;
+  align-items: center;
+}
+
+.horsecoin-subtitle{
+  font-size: clamp(2rem, 3vw, 3rem);
+  font-family: 'Long Cang', cursive;
+}
+
+
+.horsecoin-partone-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: auto;
+}
+
+.horsecoin-partone-unit {
+  padding: 1rem;
+  border: 4px solid rgb(197, 177, 177);
+  border-radius: 10px;
+  width: 100%;
+  height: auto;
+}
+
+.horsecoin-center-img {
+  aspect-ratio: 336 / 326;
+  width : 336px;
+}
+
+.horsecoin-partone-title {
+  font-size: 1.3rem;
+  font-weight: bold;
+}
+
+.horsecoin-partone-text {
+  font-size: 1rem;
+}
+
+.horsecoin-section-two {
+  width: 100vw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  mix-blend-mode: multiply;
+}
+
+.horsecoin-parttwo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4rem;
+  width: 95%;
+  height: auto;
+  padding-bottom: 2rem;
+  /* display: none; */
+}
+
+
+.horsecoin-parttwo-main {
+  display: flex;
+  width: 100%;
+  gap: 2rem;
+  justify-content: space-between;
+}
+
+.horsecoin-parttwo-categories {
+  display: flex;
+}
+
+.horsecoin-parttwo-category {
+  writing-mode: vertical-rl;
+  font-weight: bold;
+  font-size: 1.3rem;
+  cursor: pointer;
+  /* border: solid rgb(197, 177, 177);
+  border-radius: 10px;
+  padding: 5px;
+  mix-blend-mode: multiply;
+  height: fit-content; */
+}
+
+
+.horsecoin-parttwo-display {
+  display: flex;
+  flex-wrap: wrap;
+  width: calc(100% - 100px);
+  border: solid rgb(197, 177, 177);
+  border-radius: 10px;
+  padding: 1rem;
+  height: 440px;
+}
+
+.horsecoin-parttwo-image {
+  max-width: 100%;
+  max-height: 300px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.horsecoin-parttwo-display-ele{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem;
+  width: 20%;
+  min-width: 150px;
+}
+
+.svg-hidden {
+  clip-path: inset(0 0 100% 0);
+  fill: rgb(197, 177, 177);
+  transition: all 1s ease-in-out;
+}
+
+.svg-reveal {
+  clip-path: inset(0 0 0 0);
+}
+
+.horsecoin-parttwo-note {
+  font-size: clamp(1.3rem, 2vw, 2rem);
+}

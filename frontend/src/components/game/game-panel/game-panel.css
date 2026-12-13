@@ -1,0 +1,101 @@
+.game-panel {
+  --game-panel-width: 345px;
+  position: absolute;
+  width: var(--game-panel-width);
+  height: clamp(200px, calc(100vh / 3), 300px);
+  min-height: 0;
+  z-index: 1;
+  left: -300px;
+  border-radius: 0px 20px 20px 0px;
+  border: groove rgba(93, 75, 33, 0.403);
+  border-width: 3px 3px 3px 0px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: scroll;
+  transform: translateX(0);
+  animation: panelAppear 0.4s ease-in-out;
+  transition: transform 0.5s ease-in-out;
+}
+
+
+.game-panel::before {
+  content: "";
+  position: absolute;
+  background: radial-gradient(circle at center, #e1d0ae, #ecd6a2);
+  filter: url("/noise.svg#paperNoise");
+  width: calc(var(--game-panel-width) - 3px);
+  height: clamp(194px, calc(100vh / 3 - 6px), 294px);
+}
+
+.game-panel-open {
+  transform: translateX(300px);
+}
+
+@keyframes panelAppear {
+  0% {
+    transform: translateX(-45px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+
+.game-panel-title {
+  font-family: 'Long Cang', cursive;
+  font-size: 1.8rem;
+  writing-mode: vertical-lr;
+  margin: 0;
+  position: absolute;
+  right: 8.1px;
+}
+
+.game-panel-one {
+  top: 0;
+}
+.game-panel-two {
+  top: clamp(200px, calc(100vh / 3), 300px);
+}
+
+.game-panel-three {
+  top: clamp(400px, calc(100vh / 3 * 2), 600px);
+}
+
+.dice-button {
+  all: unset;
+  position: absolute;
+  border-radius: 20px 20px 20px 20px;
+  border: groove rgba(93, 75, 33, 0.403);
+  border-width: 3px 3px 3px 3px;
+  top: 2rem;
+  width: 120px;
+  /* left: calc(50vw - 63px); */
+  overflow: hidden;
+  cursor: pointer;
+}
+
+
+.dice-button::before {
+  content: "";
+  position: absolute;
+  background: radial-gradient(circle at center, #e1d0ae, #ecd6a2);
+  filter: url("/noise.svg#paperNoise");
+  width: 120px;
+  height: calc(1.8rem + 20px);
+  z-index: -1;
+  
+}
+
+.dice-button-text {
+  font-family: 'Long Cang', cursive;
+  font-size: 1.8rem;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  text-align: center;
+}
+
+.dice-button:disabled{
+  cursor: not-allowed;
+}

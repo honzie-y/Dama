@@ -1,0 +1,7 @@
+.not-found {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Long Cang', cursive;
+  font-size: clamp(2rem, 5vw, 4.5rem);
+}
