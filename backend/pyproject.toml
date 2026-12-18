@@ -20,3 +20,6 @@ build-backend = "uv_build"
 
 [tool.fastapi]
 entrypoint = "backend.main:app"
+
+[tool.pyright]
+typeCheckingMode = "strict"
