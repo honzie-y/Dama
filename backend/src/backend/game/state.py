@@ -31,7 +31,18 @@ class HorsePiece:
 
 @dataclass(slots=True)
 class Cell:
-    horses: list[HorsePiece] = field(default_factory=list)
+    horses: list[HorsePiece] = field(default_factory=list[HorsePiece])
+
+@dataclass(slots=True)
+class TurnEle:
+    reason: str
+    player: int
+    zhuang_times: int | None = field(default=None)
+
+@dataclass(slots=True)
+class RolledCai:
+    player: int
+    cai: tuple[int, int, int]
 
 @dataclass(slots=True)
 class GameState:
@@ -39,10 +50,11 @@ class GameState:
     players: list[PlayerState] = field(init=False)
     turn: int = field(default=0)
     normal_turn: int = field(default=0)
-    turn_stack: list[TurnEle] = field(default_factory=list)
-    cai_record: list[RolledCai] = field(default_factory=list)
+    turn_stack: list[TurnEle] = field(default_factory=list[TurnEle])
+    cai_record: list[RolledCai] = field(default_factory=list[RolledCai])
     board: list[Cell] = field(default_factory=lambda: [Cell() for _ in range(91)])
     cai_anlys: CaiAnlys | None = field(init=False, default=None)
+    hgg_conquered: bool = field(default=False)
     winner: int | None = field(init=False, default=None)
 
     def __post_init__(self, amount: int):
@@ -63,17 +75,6 @@ class ScoreUpdate:
     score_change: int
 
 @dataclass(slots=True)
-class TurnEle:
-    reason: str
-    player: int
-    zhuang_times: int | None = field(default=None)
-
-@dataclass(slots=True)
-class RolledCai:
-    player: int
-    cai: tuple[int, int, int]
-
-@dataclass(slots=True)
 class CaiAnlys:
     cai: tuple[int, int, int]
     cai_type: str
@@ -84,7 +85,6 @@ class CaiAnlys:
 @dataclass(slots=True)
 class ChosenHorse:
     actor: int
-    type: str
     steps: int
     pieces: list[HorsePiece] | None = field(default=None)
 
@@ -95,8 +95,8 @@ class MovedPieces:
 
 @dataclass(slots=True)
 class ActionResult:
-    score_update: list[ScoreUpdate] = field(default_factory=list)
-    moved_pieces: list[MovedPieces] = field(default_factory=list)
+    score_update: list[ScoreUpdate] = field(default_factory=list[ScoreUpdate])
+    moved_pieces: list[MovedPieces] = field(default_factory=list[MovedPieces]) 
     
 @dataclass(slots=True)
 class Cai:

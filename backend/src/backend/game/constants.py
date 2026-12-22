@@ -100,3 +100,9 @@ CAISHU_MAP = dict[int, list[tuple[int, int, int]]] = {
 }
 
 GUI_CAI = [(6, 6, 6), (5, 5, 5), (4, 4, 4), (2, 2, 2), (1, 1, 1)]
+JIA_CAI_MAP: dict[tuple[int, int, int], int] = {
+    [2, 2, 6]: 6,
+    [2, 2, 5]: 5,
+    [2, 2, 4]: 4,
+    [2, 2, 3]: 3,
+}

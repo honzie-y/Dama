@@ -412,10 +412,10 @@ class Game:
 
     def execute_place(self) -> state.ActionResult:
         act_option = self.state.cai_anlys.action
-        actor = act_option.actor
         if act_option.type != constants.PLACE_HORSE:
-            return
-        place_piece_ids = []
+            return None
+        actor = act_option.actor
+        place_piece_ids: list[int] = []
         added_piece_num = 0
         for piece in self.state.players[actor].pieces:
             if piece.pos == -1 and added_piece_num < act_option.pieces_num:
@@ -423,14 +423,280 @@ class Game:
         drt = 1
         mp_pos = -1 # moving piece start position
         board = self.state.board
-        moved_pieces_list = []
-        next_turn = self.state.next_turn
+        moved_pieces_list: list[state.MovedPieces] = []
+        score_update_list: list[state.ScoreUpdate] = []
         for _ in range(act_option.steps):
-            if drt > 0:
-                
+            match drt:
+                case 1:
+                    if (len(board[mp_pos + drt].horses) == 0) or (mp_pos + drt == 0):
+                        mp_pos += drt
+                        continue
+                    if board[mp_pos + drt].horses[0].owner == actor:
+                        mp_pos += drt
+                    else:
+                        if (len(board[mp_pos + drt].horses) > len(place_piece_ids)) or (mp_pos + drt == 9):
+                            drt *= -1
+                            if mp_pos == 0:
+                                break
+                            mp_pos += drt
+                        else:
+                            mp_pos += drt
+                case -1:
+                    if mp_pos + drt <= 0:
+                        mp_pos += drt
+                        drt *= -1
+                    else:
+                        mp_pos += drt
+        if mp_pos == 9:
+            self.state.players[actor].scores += 1
+            score_update_list.append(state.ScoreUpdate(
+                player=actor,
+                score_change=1
+            ))
+        if len(board[mp_pos].horses) > 0:
+            if board[mp_pos].horses[0].owner == actor:
+                occupy_hps: list[state.HorsePiece] = []
+                for id in place_piece_ids:
+                    board[mp_pos].horses.append(state.HorsePiece(
+                        id=id,
+                        owner=actor,
+                        texture=actor,
+                        pos=mp_pos,
+                    ))
+                    self.state.players[actor].pieces[id].pos = mp_pos
+                    occupy_hps.append(state.HorsePiece(
+                        id=id,
+                        owner=actor,
+                        texture=actor,
+                        pos=mp_pos,
+                    ))
+                self.state.turn_stack.append(state.TurnEle(
+                    reason=constants.OVERLAP_PIECES,
+                    player=actor,
+                ))
+                moved_pieces_list.append(state.MovedPieces(
+                    player=actor,
+                    pieces=occupy_hps,
+                ))
+            else:
+                attacked_hps: list[state.HorsePiece] = []
+                attacked_p = board[mp_pos].horses[0].owner
+                for piece in board[mp_pos].horses:
+                    self.state.players[piece.owner].pieces[piece.id].pos = -1
+                    attacked_hps.append(state.HorsePiece(
+                        id=piece.id,
+                        owner=piece.owner,
+                        texture=piece.texture,
+                        pos=-1,
+                    ))
+                attacking_hps: list[state.HorsePiece] = []
+                board[mp_pos].horses = []
+                for id in place_piece_ids:
+                    board[mp_pos].horses.append(state.HorsePiece(
+                        id=id,
+                        owner=actor,
+                        texture=actor,
+                        pos=mp_pos,
+                    ))
+                    self.state.players[actor].pieces[id].pos = mp_pos
+                    attacking_hps.append(state.HorsePiece(
+                        id=id,
+                        owner=actor,
+                        texture=actor,
+                        pos=mp_pos,
+                    ))
+                self.state.players[actor].scores += len(attacked_hps)
+                score_update_list.append(state.ScoreUpdate(
+                    player=actor,
+                    score_change=len(attacked_hps),
+                ))
+                moved_pieces_list.append(state.MovedPieces(
+                    player=attacked_p,
+                    pieces=attacked_hps,
+                ))
+                moved_pieces_list.append(state.MovedPieces(
+                    player=actor,
+                    pieces=attacking_hps,
+                ))
+        return state.ActionResult(
+            score_update=score_update_list,
+            moved_pieces=moved_pieces_list,
+        )
 
+    def execute_walk(self, ch: state.ChosenHorse) -> state.ActionResult:
+        act_option = self.state.cai_anlys.action
+        if act_option.type != constants.WALK_HORSE:
+            raise ValueError("action type should be walk_horse")
+        actor = self.state.cai_anlys.action.actor
+        if actor != ch.actor:
+            raise ValueError("player who chose horses to walk does not match the player in cai analysis")
+        walk_pieces = ch.pieces
+        drt = 1
+        starting_pos = walk_pieces[0].pos
+        mp_pos = walk_pieces[0].pos
+        board = self.state.board
+        cai_type = self.state.cai_anlys.cai_type
+        moved_pieces_list: list[state.MovedPieces] = []
+        score_update_list: list[state.ScoreUpdate] = []
+        steps = act_option.steps
+
+        if 84 <= starting_pos <= 88:
+            if self.state.cai_anlys.cai in constants.JIA_CAI_MAP.keys:
+                steps = constants.JIA_CAI_MAP[self.state.cai_anlys.cai]
+            else:
+                return None
+        
+        if starting_pos == 89:
+            reach_n = -1
+            match cai_type:
+                case constants.HH_GUI_CAI:
+                    reach_n = constants.CAI_MAP[self.state.cai_anlys.cai_type].n
+                case constants.ZHEN_BENCAI, constants.TA_ZHEN_BENCAI, constants.ZHEN_ZHUANG, constants.BANG_ZHUANG:
+                    reach_n = 3
+                case constants.FA_CAI:
+                    reach_n = 2
+            if reach_n == -1:
+                return None
+            reward_n = reach_n
+            reach_des_ps: list[state.HorsePiece] = []
+            reach_des_pids: list[int] = []
+            for piece in walk_pieces:
+                if reach_n > 0:
+                    reach_des_ps.append(state.HorsePiece(
+                        id=piece.id,
+                        owner=piece.owner,
+                        texture=piece.texture,
+                        pos=90,
+                    ))
+                    self.state.players[actor].pieces[piece.id].pos == 90
+                    reach_des_pids.append(piece.id)
+                    reach_n -= 1
+            board[89].horses = [p for p in board[89].horses if not p.owner == actor and p.id in reach_des_pids]
+            moved_pieces_list.append(state.MovedPieces(
+                player=actor,
+                pieces=reach_des_ps
+            ))
+            self.state.players[actor].scores += reward_n
+            score_update_list.append(state.ScoreUpdate(
+                player=actor,
+                score_change=reward_n,
+            ))
+            return state.ActionResult(
+                score_update=score_update_list,
+                moved_pieces=moved_pieces_list,
+            )
+        
+        for _ in range(steps):
+            match drt:
+                case 1:
+                    match mp_pos + drt:
+                        # long xi jian, yu men guan, qian yang jian, sha yuan jian,
+                        case 9, 18, 27, 36:
+                            if len(board[mp_pos + drt].horses) > 0 and board[mp_pos + drt].horses[0].owner != actor:
+                                drt *= -1
+                                if len(board[mp_pos + drt].horses) > len(walk_pieces) and board[mp_pos + drt].horses[0].owner != actor:
+                                    break
+                                mp_pos += drt
+                            else:
+                                mp_pos += drt
+                        # han gu guan
+                        case 45:
+                            if self.state.hgg_conquered:
+                                if len(board[mp_pos + drt].horses) > 0 and board[mp_pos + drt].horses[0].owner != actor:
+                                    drt *= -1
+                                    if len(board[mp_pos + drt].horses) > len(walk_pieces) and board[mp_pos + drt].horses[0].owner != actor:
+                                        break
+                                    mp_pos += drt
+                                else:
+                                    mp_pos += drt
+                            else:
+                                if len(walk_pieces) >= 10:
+                                    mp_pos += drt
+                                    self.state.hgg_conquered = True
+                                    self.state.players[actor].scores += 20 # reward for the first player that passes han gu guan
+                                    score_update_list.append(state.ScoreUpdate(
+                                        player=actor,
+                                        score_change=20,
+                                    ))
+                                else:
+                                    drt *= -1
+                                    if len(board[mp_pos + drt].horses) > len(walk_pieces) and board[mp_pos + drt].horses[0].owner != actor:
+                                        break
+                                    mp_pos += drt
+                        case x if 1 <= x <= 44:
+                            if len(board[mp_pos + drt].horses) > len(walk_pieces) and board[mp_pos + drt].horses[0].owner != actor:
+                                drt *= -1
+                                if len(board[mp_pos + drt].horses) > len(walk_pieces) and board[mp_pos + drt].horses[0].owner != actor:
+                                    break
+                                if mp_pos + drt == -1:
+                                    break
+                                mp_pos += drt
+                            else:
+                                mp_pos += drt 
+                        # tai pu si, tian si jian, qi ze yuan
+                        case 54, 63, 72:
+                            if len(board[mp_pos + drt].horses) > 0 and board[mp_pos + drt].horses[0].owner != actor:
+                                drt *= -1
+                                if len(board[mp_pos + drt].horses) > 1 and board[mp_pos + drt].horses[0].owner != actor:
+                                    break
+                                mp_pos += drt
+                            else:
+                                mp_pos += drt
+                        # the latter half
+                        case x if 45 < x < 81:
+                            if len(board[mp_pos + drt].horses) > 1 and board[mp_pos + drt].horses[0].owner != actor:
+                                drt *= -1
+                                match mp_pos + drt:
+                                    case 45, 54, 63, 72:
+                                        if len(board[mp_pos + drt].horses) > 0 and board[mp_pos + drt].horses[0].owner != actor:
+                                            break
+                                    case _:
+                                        if len(board[mp_pos + drt].horses) > 1 and board[mp_pos + drt].horses[0].owner != actor:
+                                            break
+                                mp_pos += drt
+                            else:
+                                mp_pos += drt
+                        # fei long yuan
+                        case 81:
+                            match cai_type:
+                                case constants.ZHEN_BENCAI, constants.TA_ZHEN_BENCAI, constants.HH_GUI_CAI:
+                                    if len(walk_pieces) < 20:
+                                        drt *= -1
+                                        if len(board[mp_pos + drt].horses) > 1 and board[mp_pos + drt].horses[0].owner != actor:
+                                            break
+                                        mp_pos += drt
+                                    else:
+                                        mp_pos += drt
+                                case _:
+                                    drt *= -1
+                                    if len(board[mp_pos + drt].horses) > 1 and board[mp_pos + drt].horses[0].owner != actor:
+                                        break
+                                    mp_pos += drt
+                        case x if 82 <= x <= 88:
+                            if len(board[mp_pos + drt].horses) > 0:
+                                drt *= -1
+                                if len(board[mp_pos + drt].horses) > 0:
+                                    break
+                                mp_pos += drt
+                            else:
+                                mp_pos += drt
+                        case 89:    
+                            mp_pos += drt
+                        case 90:
+                            mp_pos += drt
+                            break
+                case -1:
+                    match mp_pos + drt:
+                        case -1:
+                            drt *= -1
+                            
+
+                        
+                                        
 
     def update_turn(self):
+
+    def check_winner(self):
                         
 
 
