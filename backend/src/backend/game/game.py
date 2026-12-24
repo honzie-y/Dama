@@ -871,16 +871,15 @@ class Game:
         return state.ActionResult(
             score_update=score_update_list,
             moved_pieces=moved_pieces_list,
-        )
-
-
-        
-                        
-                                        
+        )                     
 
     def update_turn(self):
-
-    def check_winner(self):
+        if len(self.state.turn_stack) > 0:
+            new_turn = self.state.turn_stack.pop()
+            self.state.turn = new_turn.player
+        else:
+            self.state.turn = (self.state.normal_turn + 1) % len(self.state.players)
+            self.state.normal_turn = self.state.turn
                         
 
 
