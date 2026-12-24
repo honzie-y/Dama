@@ -415,11 +415,11 @@ class Game:
         if act_option.type != constants.PLACE_HORSE:
             return None
         actor = act_option.actor
-        place_piece_ids: list[int] = []
+        place_pieces: list[state.HorsePiece] = []
         added_piece_num = 0
         for piece in self.state.players[actor].pieces:
             if piece.pos == -1 and added_piece_num < act_option.pieces_num:
-                place_piece_ids.append(piece.id)
+                place_pieces.append(piece)
         drt = 1
         mp_pos = -1 # moving piece start position
         board = self.state.board
@@ -434,7 +434,7 @@ class Game:
                     if board[mp_pos + drt].horses[0].owner == actor:
                         mp_pos += drt
                     else:
-                        if (len(board[mp_pos + drt].horses) > len(place_piece_ids)) or (mp_pos + drt == 9):
+                        if (len(board[mp_pos + drt].horses) > len(place_pieces)) or (mp_pos + drt == 9):
                             drt *= -1
                             if mp_pos == 0:
                                 break
@@ -456,20 +456,16 @@ class Game:
         if len(board[mp_pos].horses) > 0:
             if board[mp_pos].horses[0].owner == actor:
                 occupy_hps: list[state.HorsePiece] = []
-                for id in place_piece_ids:
-                    board[mp_pos].horses.append(state.HorsePiece(
-                        id=id,
-                        owner=actor,
-                        texture=actor,
+                for piece in place_pieces:
+                    new_piece = state.HorsePiece(
+                        id=piece.id,
+                        owner=piece.owner,
+                        texture=piece.texture,
                         pos=mp_pos,
-                    ))
-                    self.state.players[actor].pieces[id].pos = mp_pos
-                    occupy_hps.append(state.HorsePiece(
-                        id=id,
-                        owner=actor,
-                        texture=actor,
-                        pos=mp_pos,
-                    ))
+                    )
+                    self.state.board[mp_pos].horses.append(new_piece)
+                    self.state.players[actor].pieces[piece.id].pos = mp_pos
+                    occupy_hps.append(new_piece)
                 self.state.turn_stack.append(state.TurnEle(
                     reason=constants.OVERLAP_PIECES,
                     player=actor,
@@ -490,22 +486,22 @@ class Game:
                         pos=-1,
                     ))
                 attacking_hps: list[state.HorsePiece] = []
-                board[mp_pos].horses = []
-                for id in place_piece_ids:
-                    board[mp_pos].horses.append(state.HorsePiece(
-                        id=id,
-                        owner=actor,
-                        texture=actor,
+                self.state.board[mp_pos].horses = []
+                for piece in place_pieces:
+                    new_piece = state.HorsePiece(
+                        id=piece.id,
+                        owner=piece.owner,
+                        texture=piece.texture,
                         pos=mp_pos,
-                    ))
-                    self.state.players[actor].pieces[id].pos = mp_pos
-                    attacking_hps.append(state.HorsePiece(
-                        id=id,
-                        owner=actor,
-                        texture=actor,
-                        pos=mp_pos,
-                    ))
+                    )
+                    self.state.board[mp_pos].horses.append(new_piece)
+                    self.state.players[actor].pieces[piece.id].pos = mp_pos
+                    attacking_hps.append(new_piece)
                 self.state.players[actor].scores += len(attacked_hps)
+                self.state.turn_stack.append(state.TurnEle(
+                    reason=constants.ATTACK_PIECES,
+                    player=actor,
+                ))
                 score_update_list.append(state.ScoreUpdate(
                     player=actor,
                     score_change=len(attacked_hps),
@@ -545,9 +541,9 @@ class Game:
                 steps = constants.JIA_CAI_MAP[self.state.cai_anlys.cai]
             else:
                 return None
-        
+
+        reach_n = -1
         if starting_pos == 89:
-            reach_n = -1
             match cai_type:
                 case constants.HH_GUI_CAI:
                     reach_n = constants.CAI_MAP[self.state.cai_anlys.cai_type].n
@@ -557,34 +553,6 @@ class Game:
                     reach_n = 2
             if reach_n == -1:
                 return None
-            reward_n = reach_n
-            reach_des_ps: list[state.HorsePiece] = []
-            reach_des_pids: list[int] = []
-            for piece in walk_pieces:
-                if reach_n > 0:
-                    reach_des_ps.append(state.HorsePiece(
-                        id=piece.id,
-                        owner=piece.owner,
-                        texture=piece.texture,
-                        pos=90,
-                    ))
-                    self.state.players[actor].pieces[piece.id].pos == 90
-                    reach_des_pids.append(piece.id)
-                    reach_n -= 1
-            board[89].horses = [p for p in board[89].horses if not p.owner == actor and p.id in reach_des_pids]
-            moved_pieces_list.append(state.MovedPieces(
-                player=actor,
-                pieces=reach_des_ps
-            ))
-            self.state.players[actor].scores += reward_n
-            score_update_list.append(state.ScoreUpdate(
-                player=actor,
-                score_change=reward_n,
-            ))
-            return state.ActionResult(
-                score_update=score_update_list,
-                moved_pieces=moved_pieces_list,
-            )
         
         for _ in range(steps):
             match drt:
@@ -689,8 +657,224 @@ class Game:
                     match mp_pos + drt:
                         case -1:
                             drt *= -1
-                            
+                            mp_pos += drt
+                        case 0, 81:
+                            mp_pos += drt
+                        # long xi jian, yu men guan, qian yang jian, sha yuan jian, han gu guan
+                        case 9, 18, 27, 36, 45, 54, 63, 72:
+                            if len(board[mp_pos + drt].horses) > 0 and board[mp_pos + drt].horses[0].owner != actor:
+                                drt *= -1
+                                mp_pos += drt
+                            else:
+                                mp_pos += drt
+                        case x if 1 <= x <= 44:
+                            if len(board[mp_pos + drt].horses) > len(walk_pieces) and board[mp_pos + drt].horses[0].owner != actor:
+                                drt *= -1
+                                mp_pos += drt
+                            else:
+                                mp_pos += drt
+                        case x if 45 < x < 81:
+                            if len(board[mp_pos + drt].horses) > 1 and board[mp_pos + drt].horses[0].owner != actor:
+                                drt *= -1
+                                mp_pos += drt
+                            else:
+                                mp_pos += drt
+                        case x if 82 <= x <= 86:
+                            if len(board[mp_pos + drt].horses) > 0 and board[mp_pos + drt].horses[0].owner != actor:
+                                drt *= -1
+                                mp_pos += drt
+                            else:
+                                mp_pos += drt
+        
+        if mp_pos == 90:
+            match starting_pos:
+                case 84:                    
+                    self.state.players[actor].scores += 40 # xi man reward for winner
+                    score_update_list(state.ScoreUpdate(
+                        player=actor,
+                        score_change=40
+                    ))
+                    self.state.board[starting_pos].horses = [p for p in self.state.board[starting_pos].horses if p.owner != actor] # clear the pieces on the starting position
+                    reach_des_hps: list[state.HorsePiece] = []
+                    for piece in walk_pieces:
+                        new_piece = state.HorsePiece(
+                            id=piece.id,
+                            owner=piece.owner,
+                            texture=piece.texture,
+                            pos=90,
+                        )
+                        self.state.players[actor].pieces[piece.id].pos = 90
+                        reach_des_hps.append(new_piece)
+                        self.state.board[mp_pos].horses.append(new_piece)
+                    moved_pieces_list.append(state.MovedPieces(
+                        player=actor,
+                        pieces=reach_des_hps,
+                    ))
+                case 89:
+                    reward_n = reach_n
+                    reach_des_hps: list[state.HorsePiece] = []
+                    reach_des_pids: list[int] = []
+                    for piece in walk_pieces:
+                        if reach_n > 0: 
+                            new_piece = state.HorsePiece(
+                                id=piece.id,
+                                owner=piece.owner,
+                                texture=piece.texture,
+                                pos=90,
+                            )
+                            self.state.players[actor].pieces[piece.id].pos == 90
+                            self.state.board[mp_pos].horses.append(new_piece)
+                            reach_des_hps.append(new_piece)
+                            reach_des_pids.append(piece.id)
+                            reach_n -= 1
+                        else:
+                            break
+                    self.state.board[89].horses = [p for p in self.state.board[89].horses if p.owner != actor and not p.id in reach_des_pids]
+                    moved_pieces_list.append(state.MovedPieces(
+                        player=actor,
+                        pieces=reach_des_hps
+                    ))
+                    self.state.players[actor].scores += reward_n
+                    score_update_list.append(state.ScoreUpdate(
+                        player=actor,
+                        score_change=reward_n,
+                    ))
+                case _:
+                    self.state.players[actor].scores += 20 # cu man reward for winner
+                    score_update_list(state.ScoreUpdate(
+                        player=actor,
+                        score_change=20,
+                    ))
+                    self.state.board[starting_pos].horses = [p for p in self.state.board[starting_pos].horses if p.owner != actor] # clear the pieces on the starting position
+                    reach_des_hps: list[state.HorsePiece] = []
+                    for piece in walk_pieces:
+                        new_piece = state.HorsePiece(
+                            id=piece.id,
+                            owner=piece.owner,
+                            texture=piece.texture,
+                            pos=90,
+                        )
+                        self.state.players[actor].pieces[piece.id].pos = 90
+                        self.state.board[mp_pos].horses.append(new_piece)
+                        reach_des_hps.append(new_piece)
+                    moved_pieces_list.append(state.MovedPieces(
+                        player=actor,
+                        pieces=reach_des_hps
+                    ))
 
+            has_won = True
+            for piece in self.state.players[actor].pieces:
+                if piece.pos != 90:
+                    has_won = False
+            if has_won:
+                self.state.winner = actor
+                return state.ActionResult(
+                    score_update=score_update_list,
+                    moved_pieces=moved_pieces_list,
+                    winner=actor,
+                )
+            else:
+                return state.ActionResult(
+                    score_update=score_update_list,
+                    moved_pieces=moved_pieces_list,
+                )
+            
+        if mp_pos % 9 == 0 and mp_pos != 0 and mp_pos != 81:
+            self.state.players[actor].scores += 1
+            score_update_list.append(state.ScoreUpdate(
+                player=actor,
+                score_change=1,
+            ))
+
+        match mp_pos:
+            case x if x % 9 == 0:
+                occupy_hps: list[state.HorsePiece] = []
+                for piece in walk_pieces:
+                    new_piece = state.HorsePiece(
+                        id=piece.id,
+                        owner=piece.owner,
+                        texture=piece.texture,
+                        pos=mp_pos,
+                    )
+                    self.state.players[actor].pieces[piece.id].pos = mp_pos
+                    self.state.board[mp_pos].horses.append(new_piece)
+                    occupy_hps.append(new_piece)
+                self.state.board[starting_pos].horses = [p for p in self.state.board[starting_pos].horses if p.owner != actor]
+                moved_pieces_list.append(state.MovedPieces(
+                    player=actor,
+                    pieces=occupy_hps,
+                ))
+            case _:
+                if len(board[mp_pos].horses) > 0:
+                    if board[mp_pos].horses[0].owner == actor:
+                        occupy_hps: list[state.HorsePiece] = []
+                        for piece in walk_pieces:
+                            new_piece = state.HorsePiece(
+                                id=piece.id,
+                                owner=piece.owner,
+                                texture=piece.texture,
+                                pos=mp_pos,
+                            )
+                            self.state.players[actor].pieces[piece.id].pos = mp_pos
+                            self.state.board[mp_pos].horses.append(new_piece)
+                            occupy_hps.append(new_piece)
+                        self.state.board[starting_pos].horses = [p for p in self.state.board[starting_pos].horses if p.owner != actor]
+                        self.state.turn_stack.append(state.TurnEle(
+                            reason=constants.OVERLAP_PIECES,
+                            player=actor,
+                        ))
+                        moved_pieces_list.append(state.MovedPieces(
+                            player=actor,
+                            pieces=occupy_hps,
+                        ))
+                    else:
+                        attacked_hps: list[state.HorsePiece] = []
+                        attacked_p = self.state.board[mp_pos].horses[0].owner
+                        for piece in board[mp_pos].horses:
+                            self.state.players[piece.owner].pieces[piece.id].pos = -1
+                            attacked_hps.append(state.HorsePiece(
+                                id=piece.id,
+                                owner=piece.owner,
+                                texture=piece.texture,
+                                pos=-1,
+                            ))
+                        self.state.board[mp_pos].horses = []
+                        attacking_hps: list[state.HorsePiece] = []
+                        for piece in walk_pieces:
+                            new_piece = state.HorsePiece(
+                                id=piece.id,
+                                owner=piece.owner,
+                                texture=piece.texture,
+                                pos=mp_pos,
+                            )
+                            self.state.board[mp_pos].horses.append(new_piece)
+                            self.state.players[actor].pieces[piece.id].pos = mp_pos
+                            attacking_hps.append(new_piece)
+                        self.state.board[starting_pos].horses = [p for p in self.state.board[starting_pos].horses if p.owner != actor]
+                        self.state.players[actor].scores += len(attacked_hps)
+                        self.state.turn_stack.append(state.TurnEle(
+                            reason=constants.ATTACK_PIECES,
+                            player=actor,
+                        ))
+                        score_update_list.append(state.ScoreUpdate(
+                            player=actor,
+                            score_change=len(attacked_hps),
+                        ))
+                        moved_pieces_list.append(state.MovedPieces(
+                            player=attacked_p,
+                            pieces=attacked_hps,
+                        ))
+                        moved_pieces_list.append(state.MovedPieces(
+                            player=actor,
+                            pieces=attacking_hps,
+                        ))
+        return state.ActionResult(
+            score_update=score_update_list,
+            moved_pieces=moved_pieces_list,
+        )
+
+
+        
                         
                                         
 

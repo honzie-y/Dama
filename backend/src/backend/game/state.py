@@ -96,8 +96,9 @@ class MovedPieces:
 @dataclass(slots=True)
 class ActionResult:
     score_update: list[ScoreUpdate] = field(default_factory=list[ScoreUpdate])
-    moved_pieces: list[MovedPieces] = field(default_factory=list[MovedPieces]) 
-    
+    moved_pieces: list[MovedPieces] = field(default_factory=list[MovedPieces])
+    winner: int | None = field(default=None)
+
 @dataclass(slots=True)
 class Cai:
     type: str
