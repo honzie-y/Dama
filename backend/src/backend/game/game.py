@@ -1,12 +1,19 @@
-from uuid import UUID
+from uuid import uuid4
 from . import state
 from . import constants
 import random
+from .command import GameCommand
 
 class Game:
-    def __init__(self, game_id: UUID, amount: int):
-        self.game_id = game_id
+    def __init__(self, amount: int):
+        self.game_id = uuid4()
         self.state = state.GameState(amount=amount)
+
+    def process_command(self, command: GameCommand):
+        match command.type:
+            case "roll":
+                
+            case "move":
 
     def zhicai(self):
         cai = tuple(sorted(random.randint(1, 6) for _ in range(3)))
@@ -39,7 +46,7 @@ class Game:
                         can_walk = False
                         break
                 
-                if zbc != None and constants.CAI_MAP[zc].caishu == constants.CAI_MAP[zbc].caishu:
+                if zbc is not None and constants.CAI_MAP[zc].caishu == constants.CAI_MAP[zbc].caishu:
                     place_pn += 2
                 
                 if zc in constants.GUI_CAI:
@@ -111,7 +118,7 @@ class Game:
                 # ta zhen ben cai and ta bang ben cai
                 for player in self.state.players:
                     ta_zbc = player.zhenbencai
-                    if ta_zbc != None:
+                    if ta_zbc is not None:
                         ta_caishu = constants.CAI_MAP[ta_zbc].caishu
                         bc_group = constants.CAISHU_MAP[ta_caishu]
                         if zc == ta_zbc:
@@ -190,12 +197,12 @@ class Game:
                 # zhen zhuang and bang zhuang
                 last_player_id = (turn - 1 + total_players) % total_players
                 last_p_zc = self.state.players[last_player_id].ltst_zhicai
-                if last_p_zc != None:
+                if last_p_zc is not None:
                     last_p_zc_caishu = constants.CAI_MAP[last_p_zc].caishu
                     last_p_zc_group = constants.CAISHU_MAP[last_p_zc_caishu]
                     zhuang_times = 1
                     turn_ele = self.state.turn_stack[-1]
-                    if turn_ele.zhuang_times != None:
+                    if turn_ele.zhuang_times is not None:
                         zhuang_times = turn_ele.zhuang_times + 1
                     # zhen zhuang
                     if zc == last_p_zc:
@@ -281,7 +288,7 @@ class Game:
                         return ca
 
                 # zhen ben cai
-                if zbc != None:
+                if zbc is not None:
                     zbc_caishu = constants.CAI_MAP[zbc].caishu
                     zbc_group = constants.CAISHU_MAP[zbc_caishu]
                     if zc == zbc:

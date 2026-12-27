@@ -1,5 +1,4 @@
 from dataclasses import dataclass, field, InitVar
-from uuid import UUID, uuid4
 
 @dataclass(slots=True)
 class PlayerState:
