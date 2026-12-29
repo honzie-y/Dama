@@ -9,19 +9,36 @@ class Game:
         self.game_id = uuid4()
         self.state = state.GameState(amount=amount)
 
-    def process_command(self, command: GameCommand):
+    def process_command(self, command: GameCommand) -> state.GameUpdate:
         match command.type:
             case "roll":
-                
+                self.zhicai()
+                ca = self.analyze_cai()
+                if ca.action.type == constants.PLACE_HORSE:
+                    ar = self.execute_place()
+                    return state.GameUpdate(
+                        turn=self.state.turn,
+                        normal_turn=self.state.normal_turn,
+                        turn_stack=self.state.turn_stack,
+                        cai_anlys=ca,
+                        action_result=ar,
+                    )
+                else:
+                    return state.GameUpdate(
+                        turn=self.state.turn,
+                        normal_turn=self.state.normal_turn,
+                        turn_stack=self.state.turn_stack,
+                        cai_anlys=ca,
+                    )
             case "move":
+                ar = self.execute_walk()
+                
+            case _:
+                raise ValueError("unknown command")
 
     def zhicai(self):
         cai = tuple(sorted(random.randint(1, 6) for _ in range(3)))
         self.state.players[self.state.turn].ltst_zhicai = cai
-        self.state.cai_record.append(state.RolledCai(
-            player=self.state.turn,
-            cai=cai,
-        ))
 
     def analyze_cai(self) -> state.CaiAnlys:
         total_players = len(self.state.players)

@@ -41,7 +41,7 @@ class TurnEle:
 @dataclass(slots=True)
 class RolledCai:
     player: int
-    cai: tuple[int, int, int]
+    cai: tuple[int, int, int] | None
 
 @dataclass(slots=True)
 class GameState:
@@ -50,7 +50,6 @@ class GameState:
     turn: int = field(default=0)
     normal_turn: int = field(default=0)
     turn_stack: list[TurnEle] = field(default_factory=list[TurnEle])
-    cai_record: list[RolledCai] = field(default_factory=list[RolledCai])
     board: list[Cell] = field(default_factory=lambda: [Cell() for _ in range(91)])
     cai_anlys: CaiAnlys | None = field(init=False, default=None)
     hgg_conquered: bool = field(default=False)
@@ -84,7 +83,6 @@ class CaiAnlys:
 @dataclass(slots=True)
 class ChosenHorse:
     actor: int
-    steps: int
     pieces: list[HorsePiece] | None = field(default=None)
 
 @dataclass(slots=True)
@@ -104,3 +102,11 @@ class Cai:
     name: str
     caishu: int
     n: int = 0
+
+@dataclass(slots=True)
+class GameUpdate:
+    turn: int
+    normal_turn: int
+    turn_stack: list[TurnEle]
+    cai_anlys: CaiAnlys
+    action_result: ActionResult | None = field(default=None)

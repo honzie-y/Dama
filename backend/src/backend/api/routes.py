@@ -1,6 +1,7 @@
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from fastapi.encoders import jsonable_encoder
 from ..game.manager import GameManager
+from ..game.session import GameSession
 from . import schema
 from uuid import UUID
 
@@ -14,7 +15,7 @@ async def create_game(request: schema.CreateGameRequest):
     return {"game_id": game.game_id}
 
 
-@router.websocket("/{game_id}/ws")
+@router.websocket("/ws/{game_id}")
 async def game_ws(ws: WebSocket, game_id: UUID):
     game = game_manager.get_game(game_id)
 
@@ -24,13 +25,13 @@ async def game_ws(ws: WebSocket, game_id: UUID):
 
     await ws.accept()
 
+    session = GameSession(game, ws)
+
     try:
-        await ws.send_json({
-            "type": "game_initial_state",
-            "data": jsonable_encoder(game)
-        })
-
-        while True:
-            message = await ws.receive_json()
-
-            game.process_command(message)
+        await session.run()
+        await ws.close()
+    except WebSocketDisconnect:
+        pass
+    finally:
+        if game.state.winner is not None:
+            game_manager.remove_game(game_id)
