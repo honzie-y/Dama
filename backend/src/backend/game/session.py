@@ -23,7 +23,7 @@ class GameSession:
     async def run(self):
         await self.send_init_state()
 
-        while self.game.state.winner is not None:
+        while self.game.state.winner is None:
             turn = self.game.state.turn
 
             if self.game.state.players[turn].bot:

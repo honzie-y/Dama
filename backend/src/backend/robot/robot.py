@@ -6,4 +6,4 @@ class Robot:
         pass
 
     def decide(state: GameState) -> GameCommand:
-        pass
+        

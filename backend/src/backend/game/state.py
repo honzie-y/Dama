@@ -50,6 +50,7 @@ class GameState:
     turn: int = field(default=0)
     normal_turn: int = field(default=0)
     turn_stack: list[TurnEle] = field(default_factory=list[TurnEle])
+    requested_command: str = field(default="roll")
     board: list[Cell] = field(default_factory=lambda: [Cell() for _ in range(91)])
     cai_anlys: CaiAnlys | None = field(init=False, default=None)
     hgg_conquered: bool = field(default=False)
@@ -104,9 +105,16 @@ class Cai:
     n: int = 0
 
 @dataclass(slots=True)
+class ErrorMessage:
+    code: str
+    message: str
+
+@dataclass(slots=True)
 class GameUpdate:
-    turn: int
-    normal_turn: int
-    turn_stack: list[TurnEle]
-    cai_anlys: CaiAnlys
-    action_result: ActionResult | None = field(default=None)
+    turn: int | None = None
+    normal_turn: int | None = None
+    turn_stack: list[TurnEle] | None = None
+    cai_anlys: CaiAnlys | None = None
+    action_result: ActionResult | None = None
+    expected_command: str | None = None
+    error: ErrorMessage | None = None

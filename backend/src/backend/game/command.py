@@ -1,11 +1,14 @@
 from typing import Literal
 from .state import HorsePiece
 
-class RollCommand():
+class RollCommand:
     type: Literal["roll"]
 
-class MoveCommand():
+class MoveCommand:
     type: Literal["move"]
     chosen_pieces: list[HorsePiece]
 
-GameCommand = RollCommand | MoveCommand
+class UpdateTurnCommand:
+    type: Literal["update_turn"]
+
+GameCommand = RollCommand | MoveCommand | UpdateTurnCommand

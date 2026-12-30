@@ -10,29 +10,56 @@ class Game:
         self.state = state.GameState(amount=amount)
 
     def process_command(self, command: GameCommand) -> state.GameUpdate:
+        if command.type != self.state.requested_command:
+            return state.GameUpdate(
+                error=state.ErrorMessage(
+                    code="INVALID_COMMAND",
+                    message=f"expected command is {self.state.requested_command}"
+                )
+            )
         match command.type:
             case "roll":
                 self.zhicai()
                 ca = self.analyze_cai()
                 if ca.action.type == constants.PLACE_HORSE:
                     ar = self.execute_place()
+                    self.state.requested_command = "update_turn"
                     return state.GameUpdate(
                         turn=self.state.turn,
                         normal_turn=self.state.normal_turn,
                         turn_stack=self.state.turn_stack,
                         cai_anlys=ca,
                         action_result=ar,
+                        expected_command="update_turn",
                     )
                 else:
+                    self.state.requested_command = "move"
                     return state.GameUpdate(
                         turn=self.state.turn,
                         normal_turn=self.state.normal_turn,
                         turn_stack=self.state.turn_stack,
                         cai_anlys=ca,
+                        expected_command="move",
                     )
             case "move":
                 ar = self.execute_walk()
-                
+                self.state.requested_command = "update_turn"
+                return state.GameUpdate(
+                    turn=self.state.turn,
+                    normal_turn=self.state.normal_turn,
+                    turn_stack=self.state.turn_stack,
+                    action_result=ar,
+                    expected_command="update_turn",
+                )
+            case "update_turn":
+                self.update_turn()
+                self.state.requested_command = "roll"
+                return state.GameUpdate(
+                    turn=self.state.turn,
+                    normal_turn=self.state.normal_turn,
+                    turn_stack=self.state.turn_stack,
+                    expected_command="roll",
+                )
             case _:
                 raise ValueError("unknown command")
 
@@ -431,8 +458,10 @@ class Game:
                         )
                     self.state.cai_anlys = ca
                     return ca
-        self.state.cai_anlys = None
-        return None
+            case _:
+                raise ValueError("unknown cai type")
+            
+                
 
     def execute_place(self) -> state.ActionResult:
         act_option = self.state.cai_anlys.action
