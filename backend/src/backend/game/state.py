@@ -3,7 +3,7 @@ from dataclasses import dataclass, field, InitVar
 @dataclass(slots=True)
 class PlayerState:
     id: int
-    bot: bool = field(init=False)
+    bot: bool = True
     scores: int = 0
     pieces: list[HorsePiece] = field(init=False)
     zhenbencai: tuple[int, int, int] | None = field(default=None)
@@ -60,6 +60,7 @@ class GameState:
         if not 0 < amount <= 5:
             raise ValueError("invalid player amount")
         self.players = [PlayerState(id=i) for i in range(amount)]
+        self.players[0].bot = False
 
 @dataclass(slots=True)
 class ActOption:

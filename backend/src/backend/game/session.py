@@ -31,6 +31,9 @@ class GameSession:
             else:
                 command = await self.ws.receive_json()
 
+            if command.type == "error":
+                raise ValueError(command.message)
+            
             update = self.game.process_command(command)
 
             await self.send_update(update)
